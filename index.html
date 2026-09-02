@@ -236,21 +236,29 @@
             
             <div style="display: flex; flex-direction: column; gap: 12px;">
                 <div>
-                    <label style="font-weight: bold; display: block; margin-bottom: 4px; font-size: 14px;">Date</label>
+                    <label style="font-weight: bold; display: block; margin-bottom: 4px; font-size: 14px;">Date (दिनांक)</label>
                     <input type="date" id="input-date" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px;">
                 </div>
                 <div>
-                    <label style="font-weight: bold; display: block; margin-bottom: 4px; font-size: 14px;">Vehicle Number</label>
+                    <label style="font-weight: bold; display: block; margin-bottom: 4px; font-size: 14px;">Vehicle Number (गाड़ी संख्या)</label>
                     <input type="text" id="input-vehicle" placeholder="e.g. BR 3G 4365" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px;">
                 </div>
                 <div>
-                    <label style="font-weight: bold; display: block; margin-bottom: 4px; font-size: 14px;">Block / Address (प्रखण्ड / गोदाम)</label>
+                    <label style="font-weight: bold; display: block; margin-bottom: 4px; font-size: 14px;">Block / Warehouse (प्रखण्ड / गोदाम)</label>
                     <input type="text" id="input-block" list="block-options" placeholder="e.g. अगियाओं, गड़हनी, बिहिया" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px;">
                     <datalist id="block-options">
                         <option value="अगियाओं">
                         <option value="गड़हनी">
                         <option value="बिहिया">
                     </datalist>
+                </div>
+                <div>
+                    <label style="font-weight: bold; display: block; margin-bottom: 4px; font-size: 14px;">Dealer Name (डीलर का नाम)</label>
+                    <input type="text" id="input-dealer" placeholder="e.g. राजदेव राम" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px;">
+                </div>
+                <div>
+                    <label style="font-weight: bold; display: block; margin-bottom: 4px; font-size: 14px;">Panchayat Name (पंचायत का नाम)</label>
+                    <input type="text" id="input-panchayat" placeholder="e.g. करवासिन" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px;">
                 </div>
             </div>
 
@@ -524,10 +532,10 @@
                 </div>
             </div>
             <div class="subject" contenteditable="true" spellcheck="false">
-                <p>विषय – <span class="dynamic-block dynamic-field">अगियाओं</span> गोदाम की दो गाड़ी BR03GB-4243 और BR03K-3526 डीलर के यहाँ अनलोड न होने की जानकारी देने के संबंध मे |</p>
+                <p>विषय – <span class="dynamic-block dynamic-field">अगियाओं</span> गोदाम की दो गाड़ी <span class="dynamic-vehicle dynamic-field">BR03GB-4243 और BR03K-3526</span> डीलर के यहाँ अनलोड न होने की जानकारी देने के संबंध मे |</p>
             </div>
             <div class="body-text" id="letter-body" contenteditable="true" spellcheck="false">
-                <p>महाशय – निवेदन पूर्वक कहना है की आज दिनांक 19/12/2025 को साम में BR03GB-4243 और BR03K-3526 नंबर गाड़ी से कुमार कान्त किशलय और राजदेव राम डीलर जो करवासिन पंचायत के हैं | उनका खाद्यान भेजा गया था | लेकिन सर्वर न रहने के कारण देरी से इंट्री होने के चलते ठंढ के कारण लेबर द्वरा गाड़ी नहीं खाली किया गया जिसके कारण दोनों लोड गाड़ी डीलर के गोदाम पर खड़ी है | सुबह लेबर के आते हीं गाड़ी खाली किया जाएगा महोदय को सूचनार्थ |</p>
+                <p>महाशय – निवेदन पूर्वक कहना है की आज दिनांक 19/12/2025 को साम में <span class="dynamic-vehicle dynamic-field">BR03GB-4243 और BR03K-3526</span> नंबर गाड़ी से <span class="dynamic-dealer dynamic-field">राजदेव राम</span> डीलर जो <span class="dynamic-panchayat dynamic-field">करवासिन</span> पंचायत के हैं | उनका खाद्यान भेजा गया था | लेकिन सर्वर न रहने के कारण देरी से इंट्री होने के चलते ठंढ के कारण लेबर द्वरा गाड़ी नहीं खाली किया गया जिसके कारण दोनों लोड गाड़ी डीलर के गोदाम पर खड़ी है | सुबह लेबर के आते हीं गाड़ी खाली किया जाएगा महोदय को सूचनार्थ |</p>
             </div>
             <div class="signature-section">
                 <div class="signature-box" contenteditable="true" spellcheck="false">
@@ -636,17 +644,38 @@
         // ==========================================
         // 📝 QUICK FILL DETAILS LOGIC
         // ==========================================
-        function openDetailsModal() { document.getElementById('details-modal').style.display = 'flex'; }
+        function openDetailsModal() {
+            const vehicleEl = document.querySelector('.dynamic-vehicle');
+            if (vehicleEl) document.getElementById('input-vehicle').value = vehicleEl.innerText.trim();
+            else document.getElementById('input-vehicle').value = '';
+
+            const blockEl = document.querySelector('.dynamic-block');
+            if (blockEl) document.getElementById('input-block').value = blockEl.innerText.trim();
+            else document.getElementById('input-block').value = '';
+
+            const dealerEl = document.querySelector('.dynamic-dealer');
+            if (dealerEl) document.getElementById('input-dealer').value = dealerEl.innerText.trim();
+            else document.getElementById('input-dealer').value = '';
+
+            const panchayatEl = document.querySelector('.dynamic-panchayat');
+            if (panchayatEl) document.getElementById('input-panchayat').value = panchayatEl.innerText.trim();
+            else document.getElementById('input-panchayat').value = '';
+
+            document.getElementById('details-modal').style.display = 'flex';
+        }
         function closeDetailsModal() { document.getElementById('details-modal').style.display = 'none'; }
 
         function applyDetails() {
             const dateVal = document.getElementById('input-date').value;
             const vehicleVal = document.getElementById('input-vehicle').value;
             const blockVal = document.getElementById('input-block').value;
+            const dealerVal = document.getElementById('input-dealer').value;
+            const panchayatVal = document.getElementById('input-panchayat').value;
 
             if (dateVal) {
                 const parts = dateVal.split('-');
-                document.getElementById('dynamic-date').innerText = `${parts[2]}/${parts[1]}/${parts[0]}`;
+                const dateEl = document.getElementById('dynamic-date');
+                if (dateEl) dateEl.innerText = `${parts[2]}/${parts[1]}/${parts[0]}`;
             }
 
             if (vehicleVal.trim() !== '') {
@@ -655,6 +684,14 @@
 
             if (blockVal.trim() !== '') {
                 document.querySelectorAll('.dynamic-block').forEach(el => el.innerText = blockVal.trim());
+            }
+
+            if (dealerVal.trim() !== '') {
+                document.querySelectorAll('.dynamic-dealer').forEach(el => el.innerText = dealerVal.trim());
+            }
+
+            if (panchayatVal.trim() !== '') {
+                document.querySelectorAll('.dynamic-panchayat').forEach(el => el.innerText = panchayatVal.trim());
             }
 
             closeDetailsModal();
