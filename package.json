@@ -1,0 +1,32 @@
+{
+  "name": "dsd-letter-studio",
+  "version": "1.0.0",
+  "description": "Letter Studio with Authentication, Cloud Auto-Save Drafts, and Multi-Device Sync for Vercel and Netlify",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "echo \"Build complete for Vercel/Netlify\""
+  },
+  "keywords": [
+    "letter",
+    "dsd",
+    "auto-save",
+    "vercel",
+    "netlify"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "serverless-http": "^4.0.0"
+  },
+  "optionalDependencies": {
+    "@libsql/client": "^0.6.2",
+    "mongoose": "^8.4.0"
+  }
+}

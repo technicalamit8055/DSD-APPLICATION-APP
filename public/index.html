@@ -1,0 +1,2066 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1976d2">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Letter Studio | Cloud Auto-Save & Multi-Device</title>
+    
+    <!-- PWA Manifest Injection -->
+    <link rel="manifest" id="pwa-manifest">
+    <script>
+        const manifestData = {
+            "name": "Letter Studio App",
+            "short_name": "LetterApp",
+            "start_url": ".",
+            "display": "standalone",
+            "background_color": "#f4f4f9",
+            "theme_color": "#1976d2",
+            "icons": [{
+                "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%231976d2'/%3E%3Ctext x='50' y='50' font-family='Arial' font-size='40' fill='white' text-anchor='middle' dy='.3em'%3ELS%3C/text%3E%3C/svg%3E",
+                "sizes": "192x192",
+                "type": "image/svg+xml"
+            }]
+        };
+        document.getElementById('pwa-manifest').href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestData));
+    </script>
+
+    <style>
+        body { font-family: "Mangal", "Arial Unicode MS", Arial, sans-serif; background-color: #f4f4f9; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; overflow-x: hidden; }
+        .page-wrapper { width: 100%; display: flex; justify-content: center; padding-bottom: 20px; }
+        .page { background-color: white; width: 210mm; height: 297mm; min-width: 210mm; min-height: 297mm; padding: 20mm; box-sizing: border-box; box-shadow: 0 4px 15px rgba(0,0,0,0.1); color: #000; line-height: 1.6; position: relative; overflow: hidden; flex-shrink: 0; }
+        
+        .header { text-align: center; margin-bottom: 15px; }
+        .header h1 { margin: 0; font-size: 28px; font-weight: bold; }
+        .header h3 { margin: 5px 0; font-size: 18px; font-weight: bold; }
+        .header p { margin: 4px 0; font-size: 16px; }
+        .header .contact { font-weight: bold; font-size: 15px; }
+        
+        .ref-date { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 5px; font-size: 16px; }
+        .line { border-bottom: 2px solid black; margin-bottom: 30px; }
+        .to-section { margin-bottom: 20px; font-size: 16px; }
+        .to-section p { margin: 5px 0; }
+        .indent-1 { margin-left: 40px; }
+        .indent-2 { margin-left: 80px; }
+        .subject { margin: 25px 0 25px 50px; font-size: 16px; }
+        .body-text { text-align: justify; font-size: 16px; margin-bottom: 20px; }
+        .body-text p { margin: 0 0 15px 50px; line-height: 1.8; }
+        
+        .signature-section { margin-top: 60px; display: flex; justify-content: flex-end; }
+        .signature-box { text-align: left; min-width: 280px; font-size: 16px; }
+        .signature-box p { margin: 5px 0; }
+        .signature-mark { height: 40px; min-width: 200px; cursor: pointer; border: 1px dashed transparent; transition: border 0.3s; }
+        .signature-mark:hover { border: 1px dashed #1976d2; background-color: rgba(25, 118, 210, 0.05); }
+
+        [contenteditable="true"] { outline: 1px dashed transparent; transition: all 0.2s ease-in-out; border-radius: 4px; }
+        [contenteditable="true"]:hover { outline: 1px dashed #ccc; background-color: #fafafa; }
+        [contenteditable="true"]:focus { outline: 2px dashed #4a90e2; background-color: #fff; }
+        
+        /* Universal Responsive Toolbar Styles */
+        .toolbar { background-color: white; padding: 10px 18px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; position: sticky; top: 10px; z-index: 1000; width: 95%; max-width: 1200px; box-sizing: border-box; flex-wrap: wrap; }
+        .toolbar-info { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .toolbar-brand { display: flex; flex-direction: column; }
+        .toolbar-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+        .toolbar-actions button, .toolbar-actions select { padding: 7px 12px; font-size: 13px; cursor: pointer; border: none; border-radius: 6px; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.1); transition: all 0.2s; outline: none; }
+        .toolbar-actions button:hover { transform: translateY(-1px); box-shadow: 0 4px 8px rgba(0,0,0,0.18); }
+        .toolbar-actions select { border: 1px solid #cbd5e1; background: white; color: #333; }
+
+        /* Cloud Sync Status Badge */
+        .sync-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer; transition: all 0.3s; }
+        .sync-saved { background: #e8f5e9; color: #2e7d32; border: 1px solid #c8e6c9; }
+        .sync-saving { background: #e3f2fd; color: #1565c0; border: 1px solid #bbdefb; animation: pulse 1.2s infinite; }
+        .sync-offline { background: #fff3e0; color: #ef6c00; border: 1px solid #ffe0b2; }
+        .sync-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; background-color: currentColor; }
+        @keyframes pulse { 0% { opacity: 0.6; } 50% { opacity: 1; } 100% { opacity: 0.6; } }
+
+        /* User Profile Pill */
+        .user-pill-container { position: relative; }
+        .user-pill { display: inline-flex; align-items: center; gap: 8px; background: #f1f5f9; border: 1px solid #cbd5e1; padding: 5px 12px; border-radius: 20px; font-size: 13px; font-weight: bold; color: #334155; cursor: pointer; transition: background 0.2s; }
+        .user-pill:hover { background: #e2e8f0; }
+        .user-avatar { width: 22px; height: 22px; border-radius: 50%; background: #1976d2; color: white; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold; }
+        .user-dropdown-menu { position: absolute; right: 0; top: 115%; background: white; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); border: 1px solid #e2e8f0; width: 190px; display: none; flex-direction: column; z-index: 1200; overflow: hidden; }
+        .user-dropdown-menu.show { display: flex; }
+        .dropdown-item { padding: 10px 14px; font-size: 13px; color: #334155; display: flex; align-items: center; gap: 8px; cursor: pointer; transition: background 0.2s; border: none; background: none; width: 100%; text-align: left; box-sizing: border-box; }
+        .dropdown-item:hover { background: #f8fafc; color: #0f172a; }
+        .dropdown-item.text-danger { color: #dc2626; }
+        .dropdown-item.text-danger:hover { background: #fee2e2; }
+
+        /* Active Session Resume Banner */
+        .resume-banner { width: 95%; max-width: 1200px; background: #e0f2fe; border: 1px solid #bae6fd; border-radius: 8px; padding: 10px 16px; margin-bottom: 12px; display: none; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; color: #0369a1; box-sizing: border-box; animation: slideDown 0.3s ease-out; }
+        @keyframes slideDown { from { transform: translateY(-8px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .banner-btn { padding: 5px 12px; font-size: 12px; border-radius: 4px; font-weight: bold; cursor: pointer; border: none; }
+        .banner-btn-primary { background: #0284c7; color: white; }
+        .banner-btn-secondary { background: white; border: 1px solid #bae6fd; color: #0369a1; }
+
+        /* Draft Cards & Grid in Drafts Modal */
+        .drafts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 15px; max-height: 55vh; overflow-y: auto; padding: 2px; }
+        .draft-card { border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; background: white; box-shadow: 0 2px 6px rgba(0,0,0,0.03); display: flex; flex-direction: column; justify-content: space-between; transition: all 0.2s; }
+        .draft-card:hover { border-color: #1976d2; transform: translateY(-2px); box-shadow: 0 6px 14px rgba(25,118,210,0.12); }
+        .draft-card.active-draft-card { border: 2px solid #1976d2; background: #f8fbff; }
+        .draft-badge { display: inline-block; font-size: 11px; font-weight: bold; padding: 2px 8px; border-radius: 12px; background: #e0f2fe; color: #0369a1; margin-bottom: 6px; }
+        .draft-card-title { font-weight: bold; font-size: 14px; color: #0f172a; margin-bottom: 6px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .draft-card-time { font-size: 11px; color: #64748b; margin-bottom: 10px; }
+        .draft-card-actions { display: flex; gap: 6px; justify-content: flex-end; margin-top: 10px; border-top: 1px solid #f1f5f9; padding-top: 10px; }
+        .btn-draft-action { padding: 5px 10px; font-size: 12px; border-radius: 4px; cursor: pointer; font-weight: bold; border: none; }
+        .btn-open { background: #1976d2; color: white; }
+        .btn-open:hover { background: #1565c0; }
+        .btn-delete { background: #fee2e2; color: #dc2626; }
+        .btn-delete:hover { background: #fecaca; }
+
+        /* Auth Form Elements */
+        .auth-form-group { margin-bottom: 14px; }
+        .auth-label { display: block; font-weight: bold; font-size: 13px; margin-bottom: 5px; color: #334155; }
+        .auth-input { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; box-sizing: border-box; }
+        .auth-input:focus { outline: none; border-color: #1976d2; box-shadow: 0 0 0 3px rgba(25,118,210,0.15); }
+        .auth-error { background: #fee2e2; color: #b91c1c; padding: 8px 12px; border-radius: 6px; font-size: 13px; margin-bottom: 12px; display: none; }
+        .auth-submit-btn { width: 100%; padding: 12px; border: none; border-radius: 6px; background: #1976d2; color: white; font-weight: bold; font-size: 15px; cursor: pointer; }
+        .auth-submit-btn:hover { background: #1565c0; }
+
+        /* Responsive Styles */
+        @media (max-width: 992px) {
+            .toolbar { flex-direction: row; padding: 10px; align-items: center; }
+            .toolbar-actions { width: 100%; justify-content: space-between; margin-top: 6px; }
+            .toolbar-actions button, .toolbar-actions select { flex-grow: 1; text-align: center; }
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 5px; }
+            .toolbar { top: 5px; padding: 10px; border-radius: 6px; width: 100%; margin-bottom: 8px; }
+            .toolbar-actions { flex-direction: row; align-items: stretch; width: 100%; gap: 6px; }
+            .toolbar-actions select { width: 100%; }
+            .toolbar-actions button { width: calc(50% - 3px); margin: 0; padding: 8px; font-size: 12px; }
+            .modal-content { width: 95%; padding: 15px; }
+            .tabs { flex-wrap: wrap; }
+            .tab-btn { padding: 10px; font-size: 13px; width: 50%; box-sizing: border-box; }
+        }
+
+        .draggable-signature { position: absolute; border: 2px dashed #1976d2; background: rgba(25, 118, 210, 0.05); cursor: move; z-index: 500; box-sizing: border-box; border-radius: 4px; }
+        .sig-content { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .sig-content img, .sig-content svg { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+        .sig-resize { position: absolute; right: -12px; bottom: -12px; width: 24px; height: 24px; background: #1976d2; color: white; border-radius: 50%; text-align: center; line-height: 24px; font-size: 14px; cursor: nwse-resize; box-shadow: 0 2px 4px rgba(0,0,0,0.3); z-index: 501; }
+        .sig-delete { position: absolute; left: -12px; top: -12px; width: 24px; height: 24px; background: #d32f2f; color: white; border-radius: 50%; text-align: center; line-height: 22px; font-size: 14px; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.3); z-index: 501; font-weight: bold; }
+
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 10px; box-sizing: border-box; }
+        .modal-content { background: white; padding: 20px; border-radius: 12px; width: 100%; max-width: 580px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); max-height: 90vh; overflow-y: auto; box-sizing: border-box; }
+        .tabs { display: flex; border-bottom: 2px solid #eee; margin-bottom: 15px; }
+        .tab-btn { padding: 8px 15px; border: none; background: none; flex-grow: 1; cursor: pointer; font-size: 15px; border-bottom: 3px solid transparent; color: #555; }
+        .tab-btn.active { border-bottom: 3px solid #1976d2; color: #1976d2; font-weight: bold; }
+        .tab-content { min-height: 200px; }
+        #draw-canvas { border: 2px dashed #ccc; width: 100%; height: 160px; cursor: crosshair; touch-action: none; background: #fafafa; border-radius: 8px; box-sizing: border-box; }
+        .type-preview { min-height: 120px; display: flex; align-items: center; justify-content: center; border: 2px dashed #ccc; background: #fafafa; color: #333; border-radius: 8px; }
+
+        /* Dynamic Field Highlight */
+        .dynamic-field { background-color: #fffde7; border-bottom: 1px dashed #fbc02d; transition: background-color 0.3s; }
+        
+        /* AI Assistant Styles */
+        .ai-btn { background: linear-gradient(135deg, #6e8efb, #a777e3); color: white; }
+        .ai-textarea { width: 100%; height: 80px; padding: 10px; margin-bottom: 12px; font-size: 14px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 6px; font-family: inherit; resize: vertical; }
+        .ai-loading { display: none; align-items: center; justify-content: center; gap: 10px; margin-top: 15px; font-weight: bold; color: #6e8efb; }
+        .spinner { border: 3px solid rgba(0,0,0,0.1); border-left-color: #6e8efb; border-radius: 50%; width: 20px; height: 20px; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Perfect PDF Export Rules */
+        body.exporting .no-print, body.exporting .sig-ui-element { display: none !important; }
+        body.exporting .draggable-signature { border: none !important; background: transparent !important; }
+        body.exporting [contenteditable="true"] { outline: none !important; background-color: transparent !important; }
+        body.exporting .dynamic-field { background-color: transparent !important; border-bottom: none !important; }
+        body.exporting .page { box-shadow: none !important; width: 210mm !important; height: 297mm !important; border: none !important; margin: 0 !important; transform: none !important; }
+        body.exporting .page-wrapper { height: auto !important; }
+
+        /* Mandatory App Lock Gate */
+        body.locked { overflow: hidden !important; }
+        body.locked #main-app-container { filter: blur(14px) grayscale(60%); pointer-events: none !important; user-select: none !important; opacity: 0.15; transition: all 0.3s ease; }
+        #main-app-container { transition: filter 0.3s ease, opacity 0.3s ease; width: 100%; display: flex; flex-direction: column; align-items: center; }
+    </style>
+</head>
+<body>
+
+    <div id="main-app-container">
+        <!-- Active Session Resume Banner -->
+        <div id="resume-banner" class="resume-banner no-print">
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <span>📄 <strong>पूर्व सत्र पुनः प्राप्त:</strong> "<span id="resume-draft-title">...</span>" (<span id="resume-draft-time">अभी</span>)</span>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center;">
+            <button onclick="startNewLetter()" class="banner-btn banner-btn-secondary">➕ New Letter</button>
+            <button onclick="openDraftsModal()" class="banner-btn banner-btn-primary">📑 All Drafts</button>
+            <span onclick="dismissResumeBanner()" style="cursor: pointer; font-weight: bold; margin-left: 6px;" title="Dismiss">✖</span>
+        </div>
+    </div>
+
+    <!-- Universal Toolbar -->
+    <div class="no-print toolbar">
+        <div class="toolbar-info">
+            <div class="toolbar-brand">
+                <h3 style="margin: 0; color: #333; font-size: 16px; display: flex; align-items: center; gap: 6px;">
+                    ✏️ Letter Studio App
+                </h3>
+                <p style="margin: 2px 0 0 0; font-size: 11px; color: #666;">Auto-fill details, AI assistant & cloud auto-save</p>
+            </div>
+            
+            <!-- Cloud Auto-save Sync Pill -->
+            <div id="sync-status-badge" class="sync-badge sync-saved" onclick="saveCurrentDraft(true)" title="Click to force save now">
+                <span class="sync-dot"></span>
+                <span id="sync-status-text">☁️ Cloud Synced</span>
+            </div>
+        </div>
+
+        <div class="toolbar-actions">
+            <!-- Template Selector -->
+            <select id="template-select" onchange="changeTemplate()">
+                <option value="default">📄 गाड़ि को मेरे खाते से हटाने के संबंध मे</option>
+                <option value="blank_letterhead">📄 सादा लेटरहेड (Blank Letterhead)</option>
+                <option value="unload">📄 डीलर के यहाँ गाड़ी अनलोड न होने का लेटर</option>
+                <option value="transfer">📄 पुराना गाड़ी ट्रांसफर का दरखास</option>
+                <option value="new_vehicle">📄 नया गाड़ी लगाने का दरखास</option>
+            </select>
+
+            <!-- Action Buttons -->
+            <button onclick="openFormatModal()" style="background-color: #00897b; color: white;">
+                🪄 Auto Format
+            </button>
+            <button onclick="openDetailsModal()" style="background-color: #fb8c00; color: white;">
+                📝 Quick Fill
+            </button>
+            <button onclick="openAIModal()" class="ai-btn">
+                ✨ AI Assistant
+            </button>
+            <button onclick="openSignatureModal()" style="background-color: #1976d2; color: white;">
+                🖋️ Sign
+            </button>
+            <button id="download-btn" onclick="downloadPDF()" style="background-color: #d32f2f; color: white;">
+                📥 Download PDF
+            </button>
+
+            <!-- Drafts Management Button -->
+            <button onclick="openDraftsModal()" style="background-color: #475569; color: white;" title="View all your saved drafts">
+                📑 Drafts <span id="drafts-count-badge" style="background: rgba(255,255,255,0.25); padding: 1px 6px; border-radius: 10px; font-size: 11px; margin-left: 2px;">0</span>
+            </button>
+
+            <!-- New Letter Button -->
+            <button onclick="startNewLetter()" style="background-color: #059669; color: white;" title="Start a fresh new letter">
+                ➕ New
+            </button>
+
+            <!-- User Authentication Container -->
+            <div id="auth-user-container" class="user-pill-container">
+                <button onclick="lockApp()" style="background-color: #2563eb; color: white;">
+                    🔐 Sign In
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Letter Page Wrapper -->
+    <div class="page-wrapper">
+        <div class="page" id="document-page">
+            <div class="header" contenteditable="true" spellcheck="false">
+                <h1>सूरज प्रताप सिंह</h1>
+                <h3>परिवहन सह हथालन अभिकर्ता (DSD) भोजपुर</h3>
+                <p>ग्राम+पोस्ट+थाना – नारायणपुर,प्रखण्ड – <span class="dynamic-block dynamic-field">अगियाओं</span> ,जिला – भोजपुर,बिहार - 802201</p>
+                <p class="contact">Contact : 9431077105,Email Id – spsingh150393@gmail.com</p>
+            </div>
+
+            <div class="ref-date">
+                <div contenteditable="true" spellcheck="false">Ref ................</div>
+                <div contenteditable="true" spellcheck="false">Date – <span id="dynamic-date" class="dynamic-field">09/04/2026</span></div>
+            </div>
+            <div class="line"></div>
+
+            <div class="to-section" contenteditable="true" spellcheck="false">
+                <p>सेवा मे,</p>
+                <div class="indent-1">
+                    <p>जिला प्रबंधक</p>
+                    <p>बिहार राज्य खाद्य निगम</p>
+                    <div class="indent-2">
+                        <p>भोजपुर बिहार</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="subject" contenteditable="true" spellcheck="false">
+                <p>विषय - <span class="dynamic-vehicle dynamic-field">BR 3G 4365</span> नंबर गाड़ि को मेरे खाते से हटाने के संबंध मे</p>
+            </div>
+
+            <div class="body-text" id="letter-body" contenteditable="true" spellcheck="false">
+                <p>महाशय - निवेदन पूर्वक कहना है की मैं सूरज प्रताप सिंह जो आपके अधीनस्त परिवहन सह हथालन अभिकर्ता डोर के रूप मे कार्य करता हूँ | वर्तमान मे <span class="dynamic-block dynamic-field">गड़हनी</span> गोदाम पर <span class="dynamic-vehicle dynamic-field">BR 3G 4365</span> नंबर पिकअप चलता था लेकिन उसके मालिक द्वरा उसकी बिक्री कर दी गई है जिससे वो गाड़ी अब नहीं चलेगा |</p>
+                
+                <p style="text-align: right; margin-right: 50px; margin-bottom: 5px;">अतः श्रीमान से नम्र</p>
+                <p style="margin-top: 0;">निवेदन है की <span class="dynamic-vehicle dynamic-field">BR 3G 4365</span> नंबर गाड़ि को मेरे खाते से हटाने की कृपा करें जिसके लिए मैं आपका सद्य आभारी रहूँगा |</p>
+            </div>
+
+            <div class="signature-section">
+                <div class="signature-box" contenteditable="true" spellcheck="false">
+                    <p>विस्वास भाजन</p>
+                    <div class="signature-mark" onclick="openSignatureModal()" title="Click to add signature here">
+                        <span class="no-print" style="color: #999; font-size: 14px; line-height: 40px;">(Click to add signature)</span>
+                    </div>
+                    <p>नाम - सूरज प्रताप सिंह</p>
+                    <p>ग्राम +पोस्ट +थाना – नारायणपुर ,भोजपुर ,बिहार</p>
+                    <p>मो 0 – 9431077105</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div> <!-- End #main-app-container -->
+
+    <!-- Mandatory Authentication Modal (Sign In Only) -->
+    <div id="auth-modal" class="modal-overlay no-print" style="display: flex;">
+        <div class="modal-content" style="max-width: 420px; text-align: center;">
+            <div style="font-size: 40px; margin-bottom: 6px;">🔐</div>
+            <h2 style="margin: 0 0 6px 0; color: #1e293b; font-size: 22px;">Letter Studio - Sign In</h2>
+            <p style="color: #64748b; margin-top: 0; margin-bottom: 14px; font-size: 13px;">
+                आगे बढ़ने के लिए कृपया लॉगिन करें।<br>
+                (Please sign in to access your letters & drafts).
+            </p>
+
+            <div id="auth-error-box" class="auth-error" style="text-align: left;"></div>
+
+            <!-- Login Form Only -->
+            <form id="login-form" onsubmit="handleLogin(event)" style="display: block; text-align: left;">
+                <div class="auth-form-group">
+                    <label class="auth-label">Username (यूज़रनेम)</label>
+                    <input type="text" id="login-username" class="auth-input" placeholder="Enter your username" required autocomplete="username">
+                </div>
+                <div class="auth-form-group">
+                    <label class="auth-label">Password (पासवर्ड)</label>
+                    <input type="password" id="login-password" class="auth-input" placeholder="Enter your password" required autocomplete="current-password">
+                </div>
+                <button type="submit" id="btn-submit-login" class="auth-submit-btn">
+                    लॉगिन करें (Sign In)
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Drafts Management Modal -->
+    <div id="drafts-modal" class="modal-overlay no-print" style="display: none;">
+        <div class="modal-content" style="max-width: 680px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <h2 style="margin: 0; color: #1e293b; font-size: 20px;">📑 My Saved Drafts</h2>
+                <span onclick="closeDraftsModal()" style="cursor: pointer; font-size: 20px; color: #64748b;">✖</span>
+            </div>
+            <p style="color: #64748b; font-size: 13px; margin-top: 0;">
+                All letters you work on are automatically saved here. Pick up any letter right where you left off.
+            </p>
+
+            <div style="display: flex; gap: 10px; margin-bottom: 12px;">
+                <input type="text" id="draft-search-input" oninput="filterDraftsList()" placeholder="🔍 Search drafts by title..." style="flex-grow: 1; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
+                <button onclick="startNewLetter(); closeDraftsModal();" style="padding: 8px 14px; background: #059669; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 13px;">
+                    ➕ New Letter
+                </button>
+            </div>
+
+            <div id="drafts-loading" style="text-align: center; padding: 20px; color: #64748b; display: none;">
+                <div class="spinner" style="margin: 0 auto 10px auto;"></div>
+                <span>Loading drafts from cloud...</span>
+            </div>
+
+            <div id="drafts-list-container" class="drafts-grid">
+                <!-- Dynamically populated draft cards -->
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; margin-top: 15px;">
+                <button onclick="closeDraftsModal()" style="padding: 8px 16px; border-radius: 4px; border: 1px solid #ccc; background: #fff; cursor: pointer; font-size: 13px; font-weight: bold;">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auto Format Modal -->
+    <div id="format-modal" class="modal-overlay no-print" style="display: none;">
+        <div class="modal-content" style="max-width: 580px;">
+            <h2 style="margin-top: 0; margin-bottom: 5px; color: #333; font-size: 20px;">🪄 Auto Format Letter</h2>
+            <p style="color: #666; margin-bottom: 15px; font-size: 13px;">Automatically structure, indent, and format your letter or blank letterhead.</p>
+            
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchFormatTab(event, 'fmt-smart')">🪄 Smart Auto Format</button>
+                <button class="tab-btn" onclick="switchFormatTab(event, 'fmt-presets')">📋 Format Presets</button>
+                <button class="tab-btn" onclick="switchFormatTab(event, 'fmt-tools')">🛠️ Quick Tools</button>
+            </div>
+
+            <!-- Tab 1: Smart Auto Format -->
+            <div id="tab-fmt-smart" class="tab-content" style="display: block; min-height: auto;">
+                <div style="background: #e0f2f1; padding: 12px; border-radius: 6px; border: 1px solid #b2dfdb; margin-bottom: 15px; font-size: 13px; color: #004d40;">
+                    💡 <strong>Smart Formatting Engine:</strong> Write or paste any unformatted/raw text in the letter body, then click below. It will automatically detect & format:
+                    <ul style="margin: 6px 0 0 18px; padding: 0; line-height: 1.6;">
+                        <li><b>सेवा मे / Recipient Section</b> (with official nested indentation)</li>
+                        <li><b>विषय / Subject Line</b> (proper bold & margins)</li>
+                        <li><b>महाशय / Salutation & Body</b> (clean justified paragraphs & line height)</li>
+                        <li><b>अतः श्रीमान से... / Concluding Prayer</b> (right-aligned appeal)</li>
+                        <li>Punctuation & spacing cleanup</li>
+                    </ul>
+                </div>
+                <button onclick="runSmartAutoFormat()" style="width: 100%; padding: 12px; border: none; background: #00897b; color: white; font-weight: bold; font-size: 15px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.15);">
+                    🪄 Auto Format Document Text Now
+                </button>
+            </div>
+
+            <!-- Tab 2: Format Presets -->
+            <div id="tab-fmt-presets" class="tab-content" style="display: none; min-height: auto;">
+                <p style="font-size: 13px; color: #555; margin-top: 0;">Choose a standard official format to insert into the blank letterhead:</p>
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <button onclick="applyPresetFormat('general_app')" style="text-align: left; padding: 10px 14px; border: 1px solid #ddd; background: #fff; border-radius: 6px; cursor: pointer; transition: all 0.2s; font-size: 13px;">
+                        <strong style="color: #1976d2;">🏢 1. सामान्य आवेदन पत्र (General Application Structure)</strong>
+                        <div style="color: #666; font-size: 12px; margin-top: 3px;">सेवा मे &gt; अधिकारी/विभाग &gt; विषय &gt; महाशय &gt; मुख्य बात &gt; अतः श्रीमान से निवेदन</div>
+                    </button>
+                    <button onclick="applyPresetFormat('notice')" style="text-align: left; padding: 10px 14px; border: 1px solid #ddd; background: #fff; border-radius: 6px; cursor: pointer; transition: all 0.2s; font-size: 13px;">
+                        <strong style="color: #1976d2;">📢 2. सूचना / ज्ञापांक पत्र (Official Notice / Circular)</strong>
+                        <div style="color: #666; font-size: 12px; margin-top: 3px;">सर्वसाधारण को सूचित किया जाता है &gt; विवरण &gt; सूचनार्थ प्रेषित</div>
+                    </button>
+                    <button onclick="applyPresetFormat('undertaking')" style="text-align: left; padding: 10px 14px; border: 1px solid #ddd; background: #fff; border-radius: 6px; cursor: pointer; transition: all 0.2s; font-size: 13px;">
+                        <strong style="color: #1976d2;">📜 3. शपथ / घोषणा पत्र (Declaration / Undertaking)</strong>
+                        <div style="color: #666; font-size: 12px; margin-top: 3px;">मैं घोषणा करता हूँ कि... &gt; क्रमानुसार शर्तें व विवरण</div>
+                    </button>
+                    <button onclick="applyPresetFormat('clean_paragraphs')" style="text-align: left; padding: 10px 14px; border: 1px solid #ddd; background: #fff; border-radius: 6px; cursor: pointer; transition: all 0.2s; font-size: 13px;">
+                        <strong style="color: #1976d2;">✍️ 4. सादा पैराग्राफ लेआउट (Clean Justified Paragraphs)</strong>
+                        <div style="color: #666; font-size: 12px; margin-top: 3px;">सुंदर मार्जिन और 1.8 लाइन स्पेसिंग के साथ मानक पैराग्राफ</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tab 3: Spacing & Quick Tools -->
+            <div id="tab-fmt-tools" class="tab-content" style="display: none; min-height: auto;">
+                <p style="font-size: 13px; color: #555; margin-top: 0;">Quickly insert specific formatted blocks or clean spacing:</p>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                    <button onclick="insertSectionBlock('to')" style="padding: 10px; border: 1px solid #ccc; background: #f8f9fa; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: bold; text-align: center;">
+                        ➕ 'सेवा मे' ब्लॉक जोड़ें
+                    </button>
+                    <button onclick="insertSectionBlock('subject')" style="padding: 10px; border: 1px solid #ccc; background: #f8f9fa; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: bold; text-align: center;">
+                        ➕ 'विषय' लाइन जोड़ें
+                    </button>
+                    <button onclick="insertSectionBlock('conclusion')" style="padding: 10px; border: 1px solid #ccc; background: #f8f9fa; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: bold; text-align: center;">
+                        ➕ 'अतः श्रीमान...' ब्लॉक
+                    </button>
+                    <button onclick="cleanWhitespaceAndPunctuation()" style="padding: 10px; border: 1px solid #ccc; background: #f8f9fa; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: bold; text-align: center;">
+                        🧹 स्पेसिंग व विराम चिन्ह ठीक करें
+                    </button>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; margin-top: 20px;">
+                <button onclick="closeFormatModal()" style="padding: 8px 16px; border-radius: 4px; border: 1px solid #ccc; background: #fff; cursor: pointer; font-size: 14px; font-weight: bold;">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Details Modal -->
+    <div id="details-modal" class="modal-overlay no-print" style="display: none;">
+        <div class="modal-content">
+            <h2 style="margin-top: 0; margin-bottom: 5px; color: #333; font-size: 20px;">📝 Fill Document Details</h2>
+            <p style="color: #666; margin-bottom: 15px; font-size: 13px;">Fill this form to automatically update the document.</p>
+            
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+                <div>
+                    <label style="font-weight: bold; display: block; margin-bottom: 4px; font-size: 14px;">Date (दिनांक)</label>
+                    <input type="date" id="input-date" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px;">
+                </div>
+                <div>
+                    <label style="font-weight: bold; display: block; margin-bottom: 4px; font-size: 14px;">Vehicle Number (गाड़ी संख्या)</label>
+                    <input type="text" id="input-vehicle" placeholder="e.g. BR 3G 4365" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px;">
+                </div>
+                <div>
+                    <label style="font-weight: bold; display: block; margin-bottom: 4px; font-size: 14px;">Block / Warehouse (प्रखण्ड / गोदाम)</label>
+                    <input type="text" id="input-block" list="block-options" placeholder="e.g. अगियाओं, गड़हनी, बिहिया" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px;">
+                    <datalist id="block-options">
+                        <option value="अगियाओं">
+                        <option value="गड़हनी">
+                        <option value="बिहिया">
+                    </datalist>
+                </div>
+                <div>
+                    <label style="font-weight: bold; display: block; margin-bottom: 4px; font-size: 14px;">Dealer Name (डीलर का नाम)</label>
+                    <input type="text" id="input-dealer" placeholder="e.g. राजदेव राम" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px;">
+                </div>
+                <div>
+                    <label style="font-weight: bold; display: block; margin-bottom: 4px; font-size: 14px;">Panchayat Name (पंचायत का नाम)</label>
+                    <input type="text" id="input-panchayat" placeholder="e.g. करवासिन" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px;">
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+                <button onclick="closeDetailsModal()" style="padding: 8px 16px; border-radius: 4px; border: 1px solid #ccc; background: #fff; cursor: pointer; font-size: 14px; font-weight: bold;">Cancel</button>
+                <button onclick="applyDetails()" style="padding: 8px 16px; border-radius: 4px; border: none; background: #fb8c00; color: white; font-weight: bold; cursor: pointer; font-size: 14px;">✅ Apply</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Modal -->
+    <div id="ai-modal" class="modal-overlay no-print" style="display: none;">
+        <div class="modal-content">
+            <h2 style="margin-top: 0; margin-bottom: 5px; color: #333; font-size: 20px;">✨ AI Letter Assistant</h2>
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchAITab(event, 'ai-draft')">Draft</button>
+                <button class="tab-btn" onclick="switchAITab(event, 'ai-instruct')">Instruct Edit</button>
+                <button class="tab-btn" onclick="switchAITab(event, 'ai-enhance')">Auto Enhance</button>
+                <button class="tab-btn" onclick="switchAITab(event, 'ai-format')">Structure & Format</button>
+            </div>
+            <div id="tab-ai-draft" class="tab-content" style="display: block; min-height: auto;">
+                <textarea id="ai-prompt-input" class="ai-textarea" placeholder="Example: I need 2 days leave for my sister's wedding..."></textarea>
+                <button onclick="draftLetterWithAI()" class="ai-btn" style="width: 100%; border: none; padding: 10px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 14px;">✨ Generate Body</button>
+            </div>
+            <div id="tab-ai-instruct" class="tab-content" style="display: none; min-height: auto;">
+                <p style="background: #f4f4f9; padding: 10px; border-radius: 6px; font-size: 13px; border: 1px solid #ddd; margin-top:0;">Tell the AI exactly what minor changes to make to the current letter.</p>
+                <textarea id="ai-instruct-input" class="ai-textarea" placeholder="Example: Make the tone more urgent..."></textarea>
+                <button onclick="instructAI()" class="ai-btn" style="width: 100%; border: none; padding: 10px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 14px;">✨ Apply Changes</button>
+            </div>
+            <div id="tab-ai-enhance" class="tab-content" style="display: none; min-height: auto;">
+                <p style="background: #f4f4f9; padding: 10px; border-radius: 6px; font-size: 13px; border: 1px solid #ddd; margin-top:0;">This tool will read the current main body of your letter, fix errors, and improve professionalism.</p>
+                <button onclick="enhanceLetterWithAI()" class="ai-btn" style="width: 100%; border: none; padding: 10px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 14px;">✨ Improve Grammar</button>
+            </div>
+            <div id="tab-ai-format" class="tab-content" style="display: none; min-height: auto;">
+                <p style="background: #f4f4f9; padding: 10px; border-radius: 6px; font-size: 13px; border: 1px solid #ddd; margin-top:0;">Paste rough points, notes, or draft. AI will automatically format it into a formal official Hindi application layout with proper recipient, subject, and paragraphs.</p>
+                <textarea id="ai-format-input" class="ai-textarea" placeholder="Example: Need to write application to District Manager BSFC Bhojpur for adding new vehicle BR03K 1234 for Agiaon block..."></textarea>
+                <button onclick="formatWithAI()" class="ai-btn" style="width: 100%; border: none; padding: 10px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 14px;">✨ Structure & Auto-Format with AI</button>
+            </div>
+            <div id="ai-loading" class="ai-loading"><div class="spinner"></div><span id="ai-loading-text">Gemini is thinking...</span></div>
+            <div style="display: flex; justify-content: flex-end; margin-top: 20px;">
+                <button onclick="closeAIModal()" style="padding: 8px 16px; border-radius: 4px; border: 1px solid #ccc; background: #fff; cursor: pointer; font-size: 14px; font-weight: bold;">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Signature Modal -->
+    <div id="signature-modal" class="modal-overlay no-print" style="display: none;">
+        <div class="modal-content">
+            <h2 style="margin-top: 0; margin-bottom: 15px; font-size: 20px;">Add Signature</h2>
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab(event, 'draw')">Draw</button>
+                <button class="tab-btn" onclick="switchTab(event, 'type')">Type</button>
+                <button class="tab-btn" onclick="switchTab(event, 'upload')">Upload</button>
+            </div>
+            <div id="tab-draw" class="tab-content" style="display: block;">
+                <canvas id="draw-canvas" width="500" height="160"></canvas>
+                <button onclick="clearCanvas()" style="margin-top: 10px; padding: 6px 12px; cursor: pointer; border: 1px solid #ccc; border-radius: 4px; background: white; font-weight: bold; font-size:13px;">🗑️ Clear Drawing</button>
+            </div>
+            <div id="tab-type" class="tab-content" style="display: none;">
+                <input type="text" id="type-input" placeholder="Type your name here..." style="width: 100%; padding: 10px; margin-bottom: 10px; font-size: 14px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px;" oninput="updateTypePreview()">
+                <div class="type-preview" id="type-preview-display">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 100" width="100%" height="100%"><text id="type-svg-text" x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" style="font-family: 'Brush Script MT', 'Caveat', cursive; font-size: 40px; fill: #333;">Your Name</text></svg>
+                </div>
+            </div>
+            <div id="tab-upload" class="tab-content" style="display: none;">
+                <!-- Fixed Saved Signature Option -->
+                <div id="fixed-sign-card" onclick="selectFixedSign()" style="border: 2px solid #1976d2; background: #e3f2fd; border-radius: 8px; padding: 12px; margin-bottom: 12px; text-align: center; cursor: pointer; transition: all 0.2s;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+                        <span style="font-weight: bold; color: #0d47a1; font-size: 14px;">🌟 Fixed Signature (सूरज प्रताप सिंह)</span>
+                        <span id="fixed-badge" style="background: #1976d2; color: white; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: bold;">Selected ✓</span>
+                    </div>
+                    <div style="background: white; border: 1px dashed #90caf9; border-radius: 6px; padding: 8px; display: inline-block; width: 85%; max-width: 260px;">
+                        <img id="fixed-sign-img" src="Suraj-sign.png" alt="Suraj Sign" style="max-height: 70px; max-width: 100%; object-fit: contain; display: block; margin: 0 auto;">
+                    </div>
+                    <div style="margin-top: 6px; font-size: 12px; color: #555;">
+                        (Click here to use this saved signature)
+                    </div>
+                </div>
+
+                <!-- Upload Custom Image Option -->
+                <div id="custom-upload-card" style="border: 2px dashed #ccc; padding: 14px; text-align: center; background: #fafafa; border-radius: 8px; transition: all 0.2s;">
+                    <div style="font-size: 13px; color: #666; margin-bottom: 8px; font-weight: bold;">
+                        या नई सिग्नेचर इमेज अपलोड करें (Or Upload Custom Sign)
+                    </div>
+                    <input type="file" id="upload-input" accept="image/png, image/jpeg" style="display: none;">
+                    <button type="button" onclick="document.getElementById('upload-input').click()" style="padding: 6px 14px; font-size: 13px; cursor: pointer; background-color: #fff; border: 1px solid #ccc; border-radius: 4px; font-weight: bold;">
+                        📁 Choose New Image
+                    </button>
+                    <img id="upload-preview" style="max-height: 70px; margin-top: 10px; display: none; margin-left: auto; margin-right: auto; border: 1px solid #ddd; border-radius: 4px; background: white;">
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+                <button onclick="closeSignatureModal()" style="padding: 8px 16px; border-radius: 4px; border: 1px solid #ccc; background: #fff; cursor: pointer; font-size: 14px; font-weight: bold;">Cancel</button>
+                <button onclick="insertSignature()" style="padding: 8px 16px; border-radius: 4px; border: none; background: #4caf50; color: white; font-weight: bold; cursor: pointer; font-size: 14px;">➕ Insert</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <script>
+        // ==========================================
+        // 💻 RESPONSIVE SCALING LOGIC
+        // ==========================================
+        function scalePage() {
+            if (document.body.classList.contains('exporting')) return;
+            const wrapper = document.querySelector('.page-wrapper');
+            const page = document.getElementById('document-page');
+            if (!page || !wrapper) return;
+            
+            const padding = window.innerWidth <= 600 ? 10 : 40; 
+            const availableWidth = window.innerWidth - padding; 
+            const pagePhysicalWidth = 794; 
+
+            if (availableWidth < pagePhysicalWidth) {
+                const scale = availableWidth / pagePhysicalWidth;
+                page.style.transform = `scale(${scale})`;
+                page.style.transformOrigin = 'top center';
+                wrapper.style.height = `${1122 * scale}px`;
+            } else {
+                page.style.transform = 'none';
+                wrapper.style.height = 'auto';
+            }
+        }
+        window.addEventListener('resize', scalePage);
+        window.addEventListener('load', scalePage);
+
+        // ==========================================
+        // 📋 TEMPLATE LIBRARY LOGIC
+        // ==========================================
+        const letterTemplates = {
+            "default": `
+            <div class="header" contenteditable="true" spellcheck="false">
+                <h1>सूरज प्रताप सिंह</h1>
+                <h3>परिवहन सह हथालन अभिकर्ता (DSD) भोजपुर</h3>
+                <p>ग्राम+पोस्ट+थाना – नारायणपुर,प्रखण्ड – <span class="dynamic-block dynamic-field">अगियाओं</span> ,जिला – भोजपुर,बिहार - 802201</p>
+                <p class="contact">Contact : 9431077105,Email Id – spsingh150393@gmail.com</p>
+            </div>
+            <div class="ref-date">
+                <div contenteditable="true" spellcheck="false">Ref ................</div>
+                <div contenteditable="true" spellcheck="false">Date – <span id="dynamic-date" class="dynamic-field">09/04/2026</span></div>
+            </div>
+            <div class="line"></div>
+            <div class="to-section" contenteditable="true" spellcheck="false">
+                <p>सेवा मे,</p>
+                <div class="indent-1">
+                    <p>जिला प्रबंधक</p>
+                    <p>बिहार राज्य खाद्य निगम</p>
+                    <div class="indent-2">
+                        <p>भोजपुर बिहार</p>
+                    </div>
+                </div>
+            </div>
+            <div class="subject" contenteditable="true" spellcheck="false">
+                <p>विषय - <span class="dynamic-vehicle dynamic-field">BR 3G 4365</span> नंबर गाड़ि को मेरे खाते से हटाने के संबंध मे</p>
+            </div>
+            <div class="body-text" id="letter-body" contenteditable="true" spellcheck="false">
+                <p>महाशय - निवेदन पूर्वक कहना है की मैं सूरज प्रताप सिंह जो आपके अधीनस्त परिवहन सह हथालन अभिकर्ता डोर के रूप मे कार्य करता हूँ | वर्तमान मे <span class="dynamic-block dynamic-field">गड़हनी</span> गोदाम पर <span class="dynamic-vehicle dynamic-field">BR 3G 4365</span> नंबर पिकअप चलता था लेकिन उसके मालिक द्वरा उसकी बिक्री कर दी गई है जिससे वो गाड़ी अब नहीं चलेगा |</p>
+                <p style="text-align: right; margin-right: 50px; margin-bottom: 5px;">अतः श्रीमान से नम्र</p>
+                <p style="margin-top: 0;">निवेदन है की <span class="dynamic-vehicle dynamic-field">BR 3G 4365</span> नंबर गाड़ि को मेरे खाते से हटाने की कृपा करें जिसके लिए मैं आपका सद्य आभारी रहूँगा |</p>
+            </div>
+            <div class="signature-section">
+                <div class="signature-box" contenteditable="true" spellcheck="false">
+                    <p>विस्वास भाजन</p>
+                    <div class="signature-mark" onclick="openSignatureModal()" title="Click to add signature here">
+                        <span class="no-print" style="color: #999; font-size: 14px; line-height: 40px;">(Click to add signature)</span>
+                    </div>
+                    <p>नाम - सूरज प्रताप सिंह</p>
+                    <p>ग्राम +पोस्ट +थाना – नारायणपुर ,भोजपुर ,बिहार</p>
+                    <p>मो 0 – 9431077105</p>
+                </div>
+            </div>`,
+
+            "blank_letterhead": `
+            <div class="header" contenteditable="true" spellcheck="false">
+                <h1>सूरज प्रताप सिंह</h1>
+                <p>ग्राम+पोस्ट+थाना – नारायणपुर,प्रखण्ड – <span class="dynamic-block dynamic-field">अगियाओं</span> ,जिला – भोजपुर,बिहार - 802201</p>
+                <p class="contact">Contact : 9431077105,Email Id – spsingh150393@gmail.com</p>
+            </div>
+            <div class="ref-date">
+                <div contenteditable="true" spellcheck="false">Ref ................</div>
+                <div contenteditable="true" spellcheck="false">Date – <span id="dynamic-date" class="dynamic-field">09/04/2026</span></div>
+            </div>
+            <div class="line"></div>
+            <div class="body-text" id="letter-body" contenteditable="true" spellcheck="false" style="min-height: 480px;">
+                <p></p>
+            </div>
+            <div class="signature-section">
+                <div class="signature-box" contenteditable="true" spellcheck="false">
+                    <p>विश्वास भाजन</p>
+                    <div class="signature-mark" onclick="openSignatureModal()" title="Click to add signature here">
+                        <span class="no-print" style="color: #999; font-size: 14px; line-height: 40px;">(Click to add signature)</span>
+                    </div>
+                    <p>नाम - सूरज प्रताप सिंह</p>
+                    <p>ग्राम +पोस्ट +थाना – नारायणपुर ,भोजपुर ,बिहार</p>
+                    <p>मो 0 – 9431077105</p>
+                </div>
+            </div>`,
+
+            "unload": `
+            <div class="header" contenteditable="true" spellcheck="false">
+                <h1>सूरज प्रताप सिंह</h1>
+                <h3>परिवहन सह हथालन अभिकर्ता (DSD) भोजपुर</h3>
+                <p>ग्राम+पोस्ट+थाना – नारायणपुर,प्रखण्ड – <span class="dynamic-block dynamic-field">अगियाओं</span> ,जिला – भोजपुर,बिहार - 802201</p>
+                <p class="contact">Contact : 9431077105,Email Id – spsingh150393@gmail.com</p>
+            </div>
+            <div class="ref-date">
+                <div contenteditable="true" spellcheck="false">Ref ................</div>
+                <div contenteditable="true" spellcheck="false">Date – <span id="dynamic-date" class="dynamic-field">09/04/2026</span></div>
+            </div>
+            <div class="line"></div>
+            <div class="to-section" contenteditable="true" spellcheck="false">
+                <p>सेवा मे,</p>
+                <div class="indent-1">
+                    <p>जिला प्रबंधक</p>
+                    <p>बिहार राज्य खाद्य निगम</p>
+                    <div class="indent-2">
+                        <p>भोजपुर बिहार</p>
+                    </div>
+                </div>
+            </div>
+            <div class="subject" contenteditable="true" spellcheck="false">
+                <p>विषय – <span class="dynamic-block dynamic-field">अगियाओं</span> गोदाम की दो गाड़ी <span class="dynamic-vehicle dynamic-field">BR03GB-4243 और BR03K-3526</span> डीलर के यहाँ अनलोड न होने की जानकारी देने के संबंध मे |</p>
+            </div>
+            <div class="body-text" id="letter-body" contenteditable="true" spellcheck="false">
+                <p>महाशय – निवेदन पूर्वक कहना है की आज दिनांक 19/12/2025 को साम में <span class="dynamic-vehicle dynamic-field">BR03GB-4243 और BR03K-3526</span> नंबर गाड़ी से <span class="dynamic-dealer dynamic-field">राजदेव राम</span> डीलर जो <span class="dynamic-panchayat dynamic-field">करवासिन</span> पंचायत के हैं | उनका खाद्यान भेजा गया था | लेकिन सर्वर न रहने के कारण देरी से इंट्री होने के चलते ठंढ के कारण लेबर द्वरा गाड़ी नहीं खाली किया गया जिसके कारण दोनों लोड गाड़ी डीलर के गोदाम पर खड़ी है | सुबह लेबर के आते हीं गाड़ी खाली किया जाएगा महोदय को सूचनार्थ |</p>
+            </div>
+            <div class="signature-section">
+                <div class="signature-box" contenteditable="true" spellcheck="false">
+                    <p>विस्वास भाजन</p>
+                    <div class="signature-mark" onclick="openSignatureModal()" title="Click to add signature here">
+                        <span class="no-print" style="color: #999; font-size: 14px; line-height: 40px;">(Click to add signature)</span>
+                    </div>
+                    <p>नाम - सूरज प्रताप सिंह</p>
+                    <p>ग्राम +पोस्ट +थाना – नारायणपुर ,भोजपुर ,बिहार</p>
+                    <p>मो 0 – 9431077105</p>
+                </div>
+            </div>`,
+
+            "transfer": `
+            <div class="header" contenteditable="true" spellcheck="false">
+                <h1>सूरज प्रताप सिंह</h1>
+                <h3>परिवहन सह हथालन अभिकर्ता (DSD) भोजपुर</h3>
+                <p>ग्राम+पोस्ट+थाना – नारायणपुर,प्रखण्ड – <span class="dynamic-block dynamic-field">अगियाओं</span> ,जिला – भोजपुर,बिहार - 802201</p>
+                <p class="contact">Contact : 9431077105,Email Id – spsingh150393@gmail.com</p>
+            </div>
+            <div class="ref-date">
+                <div contenteditable="true" spellcheck="false">Ref ................</div>
+                <div contenteditable="true" spellcheck="false">Date – <span id="dynamic-date" class="dynamic-field">09/04/2026</span></div>
+            </div>
+            <div class="line"></div>
+            <div class="to-section" contenteditable="true" spellcheck="false">
+                <p>सेवा मे,</p>
+                <div class="indent-1">
+                    <p>जिला प्रबंधक</p>
+                    <p>बिहार राज्य खाद्य निगम</p>
+                    <div class="indent-2">
+                        <p>भोजपुर बिहार</p>
+                    </div>
+                </div>
+            </div>
+            <div class="subject" contenteditable="true" spellcheck="false">
+                <p>विषय – निम्नलिखित गाड़ियों को मेरे खाते मे जोड़ने के संबंध मे</p>
+            </div>
+            <div class="body-text" id="letter-body" contenteditable="true" spellcheck="false">
+                <p>महाशय – निवेदन पूर्वक कहना है की मैं सूरज प्रताप सिंह जो आपके अधीनस्त परिवहन सह हथालन अभिकर्ता के रूप मे कार्य करता हूँ | वर्तमान मे गोदाम परिवर्तन के बाद मुझे कुछ गाड़ियों को अपने नाम के खाते मे जोड़ना है जिससे मेरे द्वरा ली गई जीमेवारी को ससमय पूरा किया जा सके | गाड़ियों का नाम निम्नलिखित है |</p>
+                <p style="margin: 10px 0 15px 50px; font-weight: bold; line-height: 1.8;">BR03GA-9806 , BR03GA-9807 , BR3G-6835 , BR3G4365 , BR1AK-5232 , BR03K-7818 , BR03K-3511 , BR44GA-6287 , BR03GB-2362 , BR26K-4017, BR03GA-5886, BR03K-5375</p>
+                <p style="margin-top: 0;">अतः श्रीमान से निवेदन है की मरे द्वरा दी गई गाड़ियों की सूची को मेरे खाते मे जोड़न की कृपा करें जिसके लिये  मैं आपका सदा आभारी रहूँगा |</p>
+            </div>
+            <div class="signature-section">
+                <div class="signature-box" contenteditable="true" spellcheck="false">
+                    <p>विस्वास भाजन</p>
+                    <div class="signature-mark" onclick="openSignatureModal()" title="Click to add signature here">
+                        <span class="no-print" style="color: #999; font-size: 14px; line-height: 40px;">(Click to add signature)</span>
+                    </div>
+                    <p>नाम - सूरज प्रताप सिंह</p>
+                    <p>ग्राम +पोस्ट +थाना – नारायणपुर ,भोजपुर ,बिहार</p>
+                    <p>मो 0 – 9431077105</p>
+                </div>
+            </div>`,
+
+            "new_vehicle": `
+            <div class="header" contenteditable="true" spellcheck="false">
+                <h1>सूरज प्रताप सिंह</h1>
+                <h3>परिवहन सह हथालन अभिकर्ता (DSD) भोजपुर</h3>
+                <p>ग्राम+पोस्ट+थाना – नारायणपुर,प्रखण्ड – <span class="dynamic-block dynamic-field">अगियाओं</span> ,जिला – भोजपुर,बिहार - 802201</p>
+                <p class="contact">Contact : 9431077105,Email Id – spsingh150393@gmail.com</p>
+            </div>
+            <div class="ref-date">
+                <div contenteditable="true" spellcheck="false">Ref ................</div>
+                <div contenteditable="true" spellcheck="false">Date – <span id="dynamic-date" class="dynamic-field">09/04/2026</span></div>
+            </div>
+            <div class="line"></div>
+            <div class="to-section" contenteditable="true" spellcheck="false">
+                <p>सेवा मे,</p>
+                <div class="indent-1">
+                    <p>जिला प्रबंधक</p>
+                    <p>बिहार राज्य खाद्य निगम</p>
+                    <div class="indent-2">
+                        <p>भोजपुर बिहार</p>
+                    </div>
+                </div>
+            </div>
+            <div class="subject" contenteditable="true" spellcheck="false">
+                <p>विषय – <span class="dynamic-vehicle dynamic-field">BR03K 6417</span> नंबर गाड़ी को मेरे खाते मे जोड़ने के संबंध मे |</p>
+            </div>
+            <div class="body-text" id="letter-body" contenteditable="true" spellcheck="false">
+                <p>महाशय – निवेदन पूर्वक कहना है की मैं सूरज प्रताप सिंह जो आपके अधीनस्त परिवहन सह हथालन अभिकर्त डोर के रूप मे कार्य करता हूँ | वर्तमान मे <span class="dynamic-block dynamic-field">गरहनी</span> गोदाम पे चलाने के लिये गाड़ी संख्या <span class="dynamic-vehicle dynamic-field">BR03K 6417</span> को अपने नाम के खाते मे जोडवाना है जिससे मेरे द्वरा ली गई जीमेवारी को ससमय पूरा किया जा सके |</p>
+                <p style="margin-top: 15px;">अतः श्रीमान से निवेदन है की मरे द्वरा दी गई गाड़ि संख्या को मेरे खाते मे जोड़न की कृपा करें जिसके लिये  मैं आपका सदा आभारी रहूँगा |</p>
+            </div>
+            <div class="signature-section">
+                <div class="signature-box" contenteditable="true" spellcheck="false">
+                    <p>विस्वास भाजन</p>
+                    <div class="signature-mark" onclick="openSignatureModal()" title="Click to add signature here">
+                        <span class="no-print" style="color: #999; font-size: 14px; line-height: 40px;">(Click to add signature)</span>
+                    </div>
+                    <p>नाम - सूरज प्रताप सिंह</p>
+                    <p>ग्राम +पोस्ट +थाना – नारायणपुर ,भोजपुर ,बिहार</p>
+                    <p>मो 0 – 9431077105</p>
+                </div>
+            </div>`
+        };
+
+        function changeTemplate() {
+            const selected = document.getElementById('template-select').value;
+            if (letterTemplates[selected]) {
+                document.querySelectorAll('.draggable-signature').forEach(sig => sig.remove());
+                document.getElementById('document-page').innerHTML = letterTemplates[selected];
+                triggerAutoSave();
+            }
+        }
+
+        // ==========================================
+        // 🔐 MANDATORY AUTHENTICATION & LOCK GATE
+        // ==========================================
+        let currentUser = null;
+        let authToken = localStorage.getItem('dsd_letter_token') || null;
+        let activeDraftId = localStorage.getItem('dsd_active_draft_id') || null;
+        let autoSaveTimer = null;
+        let cachedDraftsList = [];
+
+        function lockApp() {
+            document.body.classList.add('locked');
+            const authModal = document.getElementById('auth-modal');
+            if (authModal) authModal.style.display = 'flex';
+            currentUser = null;
+            renderUserUI();
+            const userInput = document.getElementById('login-username');
+            if (userInput) userInput.focus();
+        }
+
+        function unlockApp() {
+            document.body.classList.remove('locked');
+            const authModal = document.getElementById('auth-modal');
+            if (authModal) authModal.style.display = 'none';
+        }
+
+        async function initAuth() {
+            lockApp(); // Always locked until verified
+            if (authToken) {
+                try {
+                    const res = await fetch('/api/auth/me', {
+                        headers: { 'Authorization': `Bearer ${authToken}` }
+                    });
+                    if (res.ok) {
+                        const data = await res.json();
+                        currentUser = data.user;
+                        unlockApp();
+                        renderUserUI();
+                        fetchDraftsCount();
+                        checkActiveDraft();
+                        return;
+                    }
+                } catch (e) {
+                    console.warn('Auth check offline or failed:', e.message);
+                }
+            }
+            // Invalid or missing credentials: keep locked
+            lockApp();
+        }
+
+        function renderUserUI() {
+            const container = document.getElementById('auth-user-container');
+            if (!container) return;
+
+            if (currentUser) {
+                const initial = (currentUser.fullName || currentUser.username || 'U').charAt(0).toUpperCase();
+                container.innerHTML = `
+                    <div class="user-pill" onclick="toggleUserDropdown(event)" id="user-pill-btn">
+                        <div class="user-avatar">${initial}</div>
+                        <span>${currentUser.fullName || currentUser.username}</span>
+                        <span style="font-size: 10px;">▼</span>
+                    </div>
+                    <div id="user-dropdown" class="user-dropdown-menu">
+                        <div style="padding: 10px 14px; border-bottom: 1px solid #f1f5f9; font-size: 12px; color: #64748b;">
+                            Signed in as:<br><strong style="color: #0f172a;">@${currentUser.username}</strong>
+                        </div>
+                        <button class="dropdown-item" onclick="openDraftsModal()">
+                            📑 My Drafts (${cachedDraftsList.length})
+                        </button>
+                        <button class="dropdown-item" onclick="startNewLetter()">
+                            ➕ New Letter
+                        </button>
+                        <button class="dropdown-item text-danger" onclick="handleLogout()">
+                            🚪 Sign Out
+                        </button>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <button onclick="lockApp()" style="background-color: #2563eb; color: white;">
+                        🔐 Sign In
+                    </button>
+                `;
+            }
+        }
+
+        function toggleUserDropdown(e) {
+            e.stopPropagation();
+            const dropdown = document.getElementById('user-dropdown');
+            if (dropdown) dropdown.classList.toggle('show');
+        }
+
+        window.addEventListener('click', (e) => {
+            const dropdown = document.getElementById('user-dropdown');
+            if (dropdown && !e.target.closest('#user-pill-btn')) {
+                dropdown.classList.remove('show');
+            }
+        });
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const errBox = document.getElementById('auth-error-box');
+            errBox.style.display = 'none';
+            const btn = document.getElementById('btn-submit-login');
+            const originalText = btn.innerText;
+            btn.innerText = 'Signing in...';
+            btn.disabled = true;
+
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value;
+
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    throw new Error(data.error || 'Invalid username or password');
+                }
+
+                authToken = data.token;
+                currentUser = data.user;
+                localStorage.setItem('dsd_letter_token', authToken);
+                localStorage.setItem('dsd_letter_user', JSON.stringify(currentUser));
+
+                unlockApp();
+                renderUserUI();
+                fetchDraftsCount();
+                checkActiveDraft();
+            } catch (err) {
+                errBox.innerText = err.message;
+                errBox.style.display = 'block';
+            } finally {
+                btn.innerText = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        function handleLogout() {
+            if (confirm('Are you sure you want to sign out?')) {
+                authToken = null;
+                currentUser = null;
+                activeDraftId = null;
+                localStorage.removeItem('dsd_letter_token');
+                localStorage.removeItem('dsd_letter_user');
+                localStorage.removeItem('dsd_active_draft_id');
+                cachedDraftsList = [];
+                updateDraftCountBadge(0);
+                lockApp();
+            }
+        }
+
+        // ==========================================
+        // ☁️ CLOUD AUTO-SAVE ENGINE
+        // ==========================================
+        function setSyncStatus(status, text) {
+            const badge = document.getElementById('sync-status-badge');
+            const label = document.getElementById('sync-status-text');
+            if (!badge || !label) return;
+
+            badge.className = `sync-badge sync-${status}`;
+            if (status === 'saved') {
+                label.innerHTML = `☁️ ${text || 'Cloud Synced'}`;
+            } else if (status === 'saving') {
+                label.innerHTML = `🔄 ${text || 'Saving...'}`;
+            } else {
+                label.innerHTML = `⚠️ ${text || 'Local Only'}`;
+            }
+        }
+
+        function extractLetterTitle() {
+            const subjectEl = document.querySelector('.subject');
+            if (subjectEl) {
+                const subText = subjectEl.innerText.replace(/^(विषय\s*[-–:]*|subject\s*[-–:]*)/i, '').trim();
+                if (subText) return subText.slice(0, 80);
+            }
+            const bodyEl = document.getElementById('letter-body');
+            if (bodyEl && bodyEl.innerText.trim()) {
+                const firstLine = bodyEl.innerText.trim().split('\n')[0];
+                return firstLine.slice(0, 60) + '...';
+            }
+            return 'पत्र ड्राफ्ट (Letter Draft)';
+        }
+
+        function serializeSignatures() {
+            const sigs = [];
+            document.querySelectorAll('.draggable-signature').forEach(el => {
+                sigs.push({
+                    left: el.style.left,
+                    top: el.style.top,
+                    width: el.style.width,
+                    height: el.style.height,
+                    content: el.querySelector('.sig-content')?.innerHTML || ''
+                });
+            });
+            return sigs;
+        }
+
+        function restoreSignatures(sigs) {
+            document.querySelectorAll('.draggable-signature').forEach(el => el.remove());
+            if (!Array.isArray(sigs)) return;
+
+            const page = document.getElementById('document-page');
+            sigs.forEach(s => {
+                if (!s.content) return;
+                const el = document.createElement('div');
+                el.className = 'draggable-signature';
+                el.style.width = s.width || '220px';
+                el.style.height = s.height || '80px';
+                el.style.left = s.left || '60%';
+                el.style.top = s.top || '78%';
+                el.innerHTML = `<div class="sig-delete sig-ui-element" onclick="this.parentElement.remove(); triggerAutoSave();">✖</div><div class="sig-content">${s.content}</div><div class="sig-resize sig-ui-element">↘</div>`;
+                page.appendChild(el);
+                makeInteractive(el);
+            });
+        }
+
+        function getQuickFormData() {
+            return {
+                date: document.getElementById('input-date')?.value || '',
+                vehicle: document.getElementById('input-vehicle')?.value || '',
+                block: document.getElementById('input-block')?.value || '',
+                dealer: document.getElementById('input-dealer')?.value || '',
+                panchayat: document.getElementById('input-panchayat')?.value || ''
+            };
+        }
+
+        function triggerAutoSave() {
+            setSyncStatus('saving', 'Saving changes...');
+            clearTimeout(autoSaveTimer);
+            autoSaveTimer = setTimeout(() => {
+                saveCurrentDraft(false);
+            }, 1200);
+        }
+
+        async function saveCurrentDraft(isManual = false) {
+            const page = document.getElementById('document-page');
+            if (!page) return;
+
+            const title = extractLetterTitle();
+            const templateId = document.getElementById('template-select').value;
+            const contentHtml = page.innerHTML;
+            const signatures = serializeSignatures();
+            const formData = getQuickFormData();
+
+            // Local cache backup
+            const localPayload = { title, templateId, contentHtml, signatures, formData, updatedAt: new Date().toISOString() };
+            localStorage.setItem('dsd_local_cached_draft', JSON.stringify(localPayload));
+
+            if (!authToken) {
+                setSyncStatus('offline', 'Saved locally (Sign in to sync)');
+                return;
+            }
+
+            setSyncStatus('saving', 'Saving to Cloud...');
+
+            try {
+                let url = '/api/drafts';
+                let method = 'POST';
+                if (activeDraftId) {
+                    url = `/api/drafts/${activeDraftId}`;
+                    method = 'PUT';
+                }
+
+                const res = await fetch(url, {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({
+                        title,
+                        templateId,
+                        contentHtml,
+                        signatures,
+                        formData,
+                        isActive: 1
+                    })
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.draft?.id) {
+                        activeDraftId = data.draft.id;
+                        localStorage.setItem('dsd_active_draft_id', activeDraftId);
+                    }
+                    const now = new Date();
+                    const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    setSyncStatus('saved', `Saved (${timeStr})`);
+                    fetchDraftsCount();
+                } else {
+                    setSyncStatus('offline', 'Offline (Saved locally)');
+                }
+            } catch (err) {
+                console.warn('Cloud save network error:', err);
+                setSyncStatus('offline', 'Offline (Saved locally)');
+            }
+        }
+
+        // Before unload: keepalive immediate save
+        window.addEventListener('beforeunload', () => {
+            if (authToken && activeDraftId) {
+                const title = extractLetterTitle();
+                const templateId = document.getElementById('template-select').value;
+                const contentHtml = document.getElementById('document-page').innerHTML;
+                const signatures = serializeSignatures();
+                const formData = getQuickFormData();
+
+                fetch(`/api/drafts/${activeDraftId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({ title, templateId, contentHtml, signatures, formData, isActive: 1 }),
+                    keepalive: true
+                });
+            }
+        });
+
+        // Listen for typing and edits in document
+        document.getElementById('document-page').addEventListener('input', () => {
+            triggerAutoSave();
+        });
+
+        // ==========================================
+        // 🔄 SESSION RESUME & MULTI-DEVICE SYNC
+        // ==========================================
+        async function checkActiveDraft() {
+            if (!authToken) return;
+            try {
+                const res = await fetch('/api/drafts/active', {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.draft) {
+                        const draft = data.draft;
+                        loadDraftIntoEditor(draft, false);
+                        showResumeBanner(draft);
+                    }
+                }
+            } catch (e) {
+                console.warn('Check active draft failed:', e);
+            }
+        }
+
+        function checkLocalDraftFallback() {
+            const raw = localStorage.getItem('dsd_local_cached_draft');
+            if (raw) {
+                try {
+                    const draft = JSON.parse(raw);
+                    if (draft.contentHtml && draft.contentHtml.length > 50) {
+                        loadDraftIntoEditor(draft, false);
+                        showResumeBanner({ title: draft.title, updated_at: draft.updatedAt });
+                    }
+                } catch (e) {}
+            }
+        }
+
+        function showResumeBanner(draft) {
+            const banner = document.getElementById('resume-banner');
+            const titleEl = document.getElementById('resume-draft-title');
+            const timeEl = document.getElementById('resume-draft-time');
+            if (!banner) return;
+
+            titleEl.innerText = draft.title || 'Untitled Letter';
+            const date = new Date(draft.updated_at || Date.now());
+            timeEl.innerText = formatRelativeTime(date);
+            banner.style.display = 'flex';
+
+            // Auto dismiss after 10s
+            setTimeout(() => {
+                banner.style.display = 'none';
+            }, 10000);
+        }
+
+        function dismissResumeBanner() {
+            const banner = document.getElementById('resume-banner');
+            if (banner) banner.style.display = 'none';
+        }
+
+        function formatRelativeTime(date) {
+            const diff = Math.floor((Date.now() - date.getTime()) / 1000);
+            if (diff < 60) return 'अभी-अभी (Just now)';
+            if (diff < 3600) return `${Math.floor(diff / 60)}m पहले`;
+            if (diff < 86400) return `${Math.floor(diff / 3600)}h पहले`;
+            return date.toLocaleDateString('hi-IN', { day: 'numeric', month: 'short' });
+        }
+
+        function loadDraftIntoEditor(draft, autoDismissBanner = true) {
+            if (!draft) return;
+            const page = document.getElementById('document-page');
+            if (draft.content_html) {
+                page.innerHTML = draft.content_html;
+            } else if (draft.contentHtml) {
+                page.innerHTML = draft.contentHtml;
+            }
+
+            if (draft.template_id || draft.templateId) {
+                const tmpl = draft.template_id || draft.templateId;
+                const sel = document.getElementById('template-select');
+                if (sel) sel.value = tmpl;
+            }
+
+            // Restore signatures
+            restoreSignatures(draft.signatures || []);
+
+            // Restore quick fill inputs
+            const form = draft.formData || {};
+            if (form.date && document.getElementById('input-date')) document.getElementById('input-date').value = form.date;
+            if (form.vehicle && document.getElementById('input-vehicle')) document.getElementById('input-vehicle').value = form.vehicle;
+            if (form.block && document.getElementById('input-block')) document.getElementById('input-block').value = form.block;
+            if (form.dealer && document.getElementById('input-dealer')) document.getElementById('input-dealer').value = form.dealer;
+            if (form.panchayat && document.getElementById('input-panchayat')) document.getElementById('input-panchayat').value = form.panchayat;
+
+            // Re-bind click on signature-mark if present
+            const sigMark = page.querySelector('.signature-mark');
+            if (sigMark) sigMark.onclick = openSignatureModal;
+
+            // Re-bind interactive to any draggable signatures already in DOM
+            page.querySelectorAll('.draggable-signature').forEach(el => makeInteractive(el));
+
+            if (draft.id) {
+                activeDraftId = draft.id;
+                localStorage.setItem('dsd_active_draft_id', activeDraftId);
+            }
+
+            if (autoDismissBanner) dismissResumeBanner();
+            scalePage();
+            setSyncStatus('saved', 'Draft loaded');
+        }
+
+        function startNewLetter() {
+            if (confirm('Start a new letter? Your current draft is safely preserved in My Drafts.')) {
+                activeDraftId = null;
+                localStorage.removeItem('dsd_active_draft_id');
+                const sel = document.getElementById('template-select');
+                sel.value = 'default';
+                changeTemplate();
+                dismissResumeBanner();
+                saveCurrentDraft(true);
+            }
+        }
+
+        // ==========================================
+        // 📑 MY DRAFTS MANAGEMENT MODAL
+        // ==========================================
+        async function openDraftsModal() {
+            if (!authToken) {
+                openAuthModal('login');
+                return;
+            }
+            document.getElementById('drafts-modal').style.display = 'flex';
+            await loadDraftsList();
+        }
+
+        function closeDraftsModal() {
+            document.getElementById('drafts-modal').style.display = 'none';
+        }
+
+        async function fetchDraftsCount() {
+            if (!authToken) return;
+            try {
+                const res = await fetch('/api/drafts', {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    cachedDraftsList = data.drafts || [];
+                    updateDraftCountBadge(cachedDraftsList.length);
+                }
+            } catch (e) {}
+        }
+
+        function updateDraftCountBadge(count) {
+            const badge = document.getElementById('drafts-count-badge');
+            if (badge) badge.innerText = count;
+        }
+
+        async function loadDraftsList() {
+            const loading = document.getElementById('drafts-loading');
+            const container = document.getElementById('drafts-list-container');
+            loading.style.display = 'block';
+            container.innerHTML = '';
+
+            try {
+                const res = await fetch('/api/drafts', {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    cachedDraftsList = data.drafts || [];
+                    updateDraftCountBadge(cachedDraftsList.length);
+                    renderDraftsList(cachedDraftsList);
+                } else {
+                    container.innerHTML = `<p style="color: #dc2626; padding: 20px; text-align: center;">Failed to load drafts. Please try again.</p>`;
+                }
+            } catch (err) {
+                container.innerHTML = `<p style="color: #dc2626; padding: 20px; text-align: center;">Network error while loading drafts.</p>`;
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        function renderDraftsList(drafts) {
+            const container = document.getElementById('drafts-list-container');
+            if (!drafts || drafts.length === 0) {
+                container.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 30px; color: #64748b;">
+                        <div style="font-size: 36px; margin-bottom: 8px;">📭</div>
+                        <p style="font-weight: bold; margin-bottom: 4px;">No drafts saved yet</p>
+                        <p style="font-size: 13px; margin-top: 0;">Any edits you make will automatically show up here.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = drafts.map(d => {
+                const isActive = d.id === activeDraftId;
+                const timeStr = formatRelativeTime(new Date(d.updated_at));
+                const tmplName = getTemplateLabel(d.template_id);
+                return `
+                    <div class="draft-card ${isActive ? 'active-draft-card' : ''}">
+                        <div>
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                                <span class="draft-badge">${tmplName}</span>
+                                ${isActive ? '<span style="color: #1976d2; font-size: 11px; font-weight: bold;">● Active</span>' : ''}
+                            </div>
+                            <div class="draft-card-title" title="${escapeHtml(d.title)}">${escapeHtml(d.title)}</div>
+                            <div class="draft-card-time">🕒 Modified: ${timeStr}</div>
+                        </div>
+                        <div class="draft-card-actions">
+                            <button class="btn-draft-action btn-open" onclick="openDraftById('${d.id}')">
+                                📂 Open
+                            </button>
+                            <button class="btn-draft-action btn-delete" onclick="deleteDraftById('${d.id}')">
+                                🗑️ Delete
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterDraftsList() {
+            const q = (document.getElementById('draft-search-input').value || '').toLowerCase();
+            const filtered = cachedDraftsList.filter(d => (d.title || '').toLowerCase().includes(q));
+            renderDraftsList(filtered);
+        }
+
+        async function openDraftById(id) {
+            try {
+                const res = await fetch(`/api/drafts/${id}`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.draft) {
+                        loadDraftIntoEditor(data.draft, true);
+                        closeDraftsModal();
+                    }
+                }
+            } catch (err) {
+                alert('Failed to load draft: ' + err.message);
+            }
+        }
+
+        async function deleteDraftById(id) {
+            if (!confirm('Are you sure you want to delete this draft?')) return;
+            try {
+                const res = await fetch(`/api/drafts/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                if (res.ok) {
+                    if (activeDraftId === id) {
+                        activeDraftId = null;
+                        localStorage.removeItem('dsd_active_draft_id');
+                    }
+                    await loadDraftsList();
+                }
+            } catch (e) {
+                alert('Delete failed');
+            }
+        }
+
+        function getTemplateLabel(id) {
+            const map = {
+                'default': 'गाड़ि हटाना',
+                'blank_letterhead': 'ब्लैंक लेटरहेड',
+                'unload': 'अनलोड न होना',
+                'transfer': 'गाड़ी ट्रांसफर',
+                'new_vehicle': 'नया गाड़ी'
+            };
+            return map[id] || 'सामान्य पत्र';
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[m]);
+        }
+
+        // ==========================================
+        // 📝 QUICK FILL DETAILS LOGIC
+        // ==========================================
+        function openDetailsModal() {
+            const vehicleEl = document.querySelector('.dynamic-vehicle');
+            if (vehicleEl) document.getElementById('input-vehicle').value = vehicleEl.innerText.trim();
+            else document.getElementById('input-vehicle').value = '';
+
+            const blockEl = document.querySelector('.dynamic-block');
+            if (blockEl) document.getElementById('input-block').value = blockEl.innerText.trim();
+            else document.getElementById('input-block').value = '';
+
+            const dealerEl = document.querySelector('.dynamic-dealer');
+            if (dealerEl) document.getElementById('input-dealer').value = dealerEl.innerText.trim();
+            else document.getElementById('input-dealer').value = '';
+
+            const panchayatEl = document.querySelector('.dynamic-panchayat');
+            if (panchayatEl) document.getElementById('input-panchayat').value = panchayatEl.innerText.trim();
+            else document.getElementById('input-panchayat').value = '';
+
+            document.getElementById('details-modal').style.display = 'flex';
+        }
+        function closeDetailsModal() { document.getElementById('details-modal').style.display = 'none'; }
+
+        function applyDetails() {
+            const dateVal = document.getElementById('input-date').value;
+            const vehicleVal = document.getElementById('input-vehicle').value;
+            const blockVal = document.getElementById('input-block').value;
+            const dealerVal = document.getElementById('input-dealer').value;
+            const panchayatVal = document.getElementById('input-panchayat').value;
+
+            if (dateVal) {
+                const parts = dateVal.split('-');
+                const dateEl = document.getElementById('dynamic-date');
+                if (dateEl) dateEl.innerText = `${parts[2]}/${parts[1]}/${parts[0]}`;
+            }
+
+            if (vehicleVal.trim() !== '') {
+                document.querySelectorAll('.dynamic-vehicle').forEach(el => el.innerText = vehicleVal.trim());
+            }
+
+            if (blockVal.trim() !== '') {
+                document.querySelectorAll('.dynamic-block').forEach(el => el.innerText = blockVal.trim());
+            }
+
+            if (dealerVal.trim() !== '') {
+                document.querySelectorAll('.dynamic-dealer').forEach(el => el.innerText = dealerVal.trim());
+            }
+
+            if (panchayatVal.trim() !== '') {
+                document.querySelectorAll('.dynamic-panchayat').forEach(el => el.innerText = panchayatVal.trim());
+            }
+
+            closeDetailsModal();
+            document.querySelectorAll('.dynamic-field').forEach(el => {
+                el.style.backgroundColor = '#c8e6c9';
+                setTimeout(() => { el.style.backgroundColor = ''; }, 800);
+            });
+            triggerAutoSave();
+        }
+
+        // ==========================================
+        // ✨ GEMINI AI LOGIC
+        // ==========================================
+        const apiKey = ""; 
+        
+        function openAIModal() { document.getElementById('ai-modal').style.display = 'flex'; }
+        function closeAIModal() { document.getElementById('ai-modal').style.display = 'none'; document.getElementById('ai-loading').style.display = 'none'; }
+        function switchAITab(event, tabId) {
+            document.getElementById('tab-ai-draft').style.display = 'none'; 
+            document.getElementById('tab-ai-instruct').style.display = 'none'; 
+            document.getElementById('tab-ai-enhance').style.display = 'none';
+            document.getElementById('tab-ai-format').style.display = 'none';
+            document.querySelectorAll('#ai-modal .tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-' + tabId).style.display = 'block'; event.target.classList.add('active');
+        }
+
+        async function callGemini(systemPrompt, userText) {
+            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ systemInstruction: { parts: [{ text: systemPrompt }] }, contents: [{ parts: [{ text: userText }] }] })
+                });
+                if (!response.ok) return null;
+                const result = await response.json();
+                return result.candidates?.[0]?.content?.parts?.[0]?.text || null;
+            } catch (e) { return null; }
+        }
+
+        async function draftLetterWithAI() {
+            const input = document.getElementById('ai-prompt-input').value;
+            if (!input) return alert("Please enter details.");
+            document.getElementById('ai-loading').style.display = 'flex';
+            document.getElementById('ai-loading-text').innerText = "Drafting letter...";
+            const result = await callGemini("Write only the body paragraphs of a formal official Hindi application letter in HTML <p> tags. No header/footer.", input);
+            if (result) { 
+                document.getElementById('letter-body').innerHTML = result; 
+                closeAIModal(); 
+                triggerAutoSave();
+            }
+            else { alert("AI request failed."); document.getElementById('ai-loading').style.display = 'none'; }
+        }
+
+        async function enhanceLetterWithAI() {
+            const body = document.getElementById('letter-body').innerText;
+            document.getElementById('ai-loading').style.display = 'flex';
+            document.getElementById('ai-loading-text').innerText = "Enhancing text...";
+            const result = await callGemini("Fix grammar and improve the professional Hindi tone of this letter body. Return only HTML <p> tags with the new text. Keep dynamic variables intact if possible.", body);
+            if (result) { 
+                document.getElementById('letter-body').innerHTML = result; 
+                closeAIModal(); 
+                triggerAutoSave();
+            }
+            else { alert("AI request failed."); document.getElementById('ai-loading').style.display = 'none'; }
+        }
+
+        async function instructAI() {
+            const instruction = document.getElementById('ai-instruct-input').value;
+            if (!instruction) return alert("Please enter an instruction.");
+            const body = document.getElementById('letter-body').innerHTML; 
+            document.getElementById('ai-loading').style.display = 'flex';
+            document.getElementById('ai-loading-text').innerText = "Applying changes...";
+            const systemPrompt = "You are a precise editor. You will receive the current HTML body of a formal Hindi letter and a specific instruction. Apply ONLY the requested changes. DO NOT rewrite the entire letter unless explicitly asked to. Keep the original wording, tone, HTML <p> tags, and <span> formatting intact as much as possible. Return ONLY the updated HTML.";
+            const userText = `INSTRUCTION: ${instruction}\n\nCURRENT LETTER:\n${body}`;
+            const result = await callGemini(systemPrompt, userText);
+            if (result) { 
+                let cleanedResult = result.replace(/```html/g, '').replace(/```/g, '').trim();
+                document.getElementById('letter-body').innerHTML = cleanedResult; 
+                closeAIModal(); 
+                triggerAutoSave();
+            }
+            else { alert("AI request failed."); document.getElementById('ai-loading').style.display = 'none'; }
+        }
+
+        async function formatWithAI() {
+            const input = document.getElementById('ai-format-input').value;
+            if (!input) return alert("Please enter text or notes to format.");
+            document.getElementById('ai-loading').style.display = 'flex';
+            document.getElementById('ai-loading-text').innerText = "Structuring and auto-formatting letter...";
+            const systemPrompt = `You are an expert Hindi official letter formatting engine. 
+Given rough notes, bullet points, or draft text, generate ONLY the clean HTML for the letter body using the following structure:
+1. Recipient section in <div class="to-section"><p>सेवा मे,</p><div class="indent-1"><p>[Designation]</p><p>[Office]</p><div class="indent-2"><p>[Place]</p></div></div></div>
+2. Subject in <div class="subject"><p>विषय – [Subject text]</p></div>
+3. Formal opening and body paragraphs in <p>महाशय – [Content]</p>
+4. Closing prayer in <p style="text-align: right; margin-right: 50px; margin-bottom: 5px;">अतः श्रीमान से नम्र</p><p style="margin-top: 0;">निवेदन है की [Request] जिसके लिये मैं आपका सदा आभारी रहूँगा |</p>
+Return ONLY the raw HTML snippet without markdown blocks.`;
+
+            const result = await callGemini(systemPrompt, input);
+            if (result) {
+                let cleaned = result.replace(/```html/g, '').replace(/```/g, '').trim();
+                const bodyEl = document.getElementById('letter-body');
+                bodyEl.innerHTML = cleaned;
+                flashSuccess(bodyEl);
+                closeAIModal();
+                triggerAutoSave();
+            } else {
+                alert("AI formatting failed. Please try again.");
+                document.getElementById('ai-loading').style.display = 'none';
+            }
+        }
+
+        // ==========================================
+        // 🪄 AUTO FORMATTING LOGIC
+        // ==========================================
+        function openFormatModal() { document.getElementById('format-modal').style.display = 'flex'; }
+        function closeFormatModal() { document.getElementById('format-modal').style.display = 'none'; }
+        
+        function switchFormatTab(event, tabId) {
+            document.getElementById('tab-fmt-smart').style.display = 'none';
+            document.getElementById('tab-fmt-presets').style.display = 'none';
+            document.getElementById('tab-fmt-tools').style.display = 'none';
+            document.querySelectorAll('#format-modal .tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-' + tabId).style.display = 'block';
+            event.target.classList.add('active');
+        }
+
+        function flashSuccess(element) {
+            if (!element) return;
+            element.style.transition = 'background-color 0.4s ease';
+            element.style.backgroundColor = '#e8f5e9';
+            setTimeout(() => { element.style.backgroundColor = ''; }, 900);
+        }
+
+        function runSmartAutoFormat() {
+            const bodyEl = document.getElementById('letter-body');
+            if (!bodyEl) return;
+            
+            let rawText = bodyEl.innerText.trim();
+            if (!rawText) {
+                applyPresetFormat('general_app');
+                closeFormatModal();
+                return;
+            }
+
+            let lines = rawText.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+            if (lines.length === 0) {
+                applyPresetFormat('general_app');
+                closeFormatModal();
+                return;
+            }
+
+            let toLines = [];
+            let subjectLine = '';
+            let bodyParagraphs = [];
+            let concludingLines = [];
+            let state = 'start';
+
+            for (let i = 0; i < lines.length; i++) {
+                let line = lines[i];
+
+                if (/^(सेवा\s*म[ेंे]|to\b)/i.test(line)) {
+                    state = 'to';
+                    toLines.push(line);
+                    continue;
+                }
+
+                if (/^(विषय|subject)\b/i.test(line)) {
+                    state = 'subject';
+                    subjectLine = line;
+                    continue;
+                }
+
+                if (/^(महाशय|महोदय|श्रीमान|मान्यवर|respected|sir|dear\s*sir)\b/i.test(line)) {
+                    state = 'body';
+                    bodyParagraphs.push(line);
+                    continue;
+                }
+
+                if (/^(अतः|अतएव|अतः\s*श्रीमान|निवेदन\s*है|therefore|hence)\b/i.test(line)) {
+                    state = 'concluding';
+                    concludingLines.push(line);
+                    continue;
+                }
+
+                if (state === 'to') {
+                    if (/^(विषय|subject)\b/i.test(line)) {
+                        state = 'subject';
+                        subjectLine = line;
+                    } else if (/^(महाशय|महोदय|sir)\b/i.test(line)) {
+                        state = 'body';
+                        bodyParagraphs.push(line);
+                    } else {
+                        toLines.push(line);
+                    }
+                } else if (state === 'subject') {
+                    if (/^(महाशय|महोदय|sir)\b/i.test(line)) {
+                        state = 'body';
+                        bodyParagraphs.push(line);
+                    } else {
+                        subjectLine += ' ' + line;
+                    }
+                } else if (state === 'body') {
+                    if (/^(अतः|अतएव|therefore)\b/i.test(line)) {
+                        state = 'concluding';
+                        concludingLines.push(line);
+                    } else {
+                        bodyParagraphs.push(line);
+                    }
+                } else if (state === 'concluding') {
+                    concludingLines.push(line);
+                } else {
+                    bodyParagraphs.push(line);
+                }
+            }
+
+            let formattedHtml = '';
+
+            // 1. To Section
+            if (toLines.length > 0) {
+                let firstLine = toLines[0].replace(/[,]+$/, '') + ',';
+                formattedHtml += `<div class="to-section" contenteditable="true" spellcheck="false">\n    <p>${firstLine}</p>\n`;
+                if (toLines.length > 1) {
+                    formattedHtml += `    <div class="indent-1">\n`;
+                    for (let j = 1; j < toLines.length; j++) {
+                        if (j >= 3) {
+                            formattedHtml += `        <div class="indent-2"><p>${toLines[j]}</p></div>\n`;
+                        } else {
+                            formattedHtml += `        <p>${toLines[j]}</p>\n`;
+                        }
+                    }
+                    formattedHtml += `    </div>\n`;
+                }
+                formattedHtml += `</div>\n`;
+            }
+
+            // 2. Subject Section
+            if (subjectLine) {
+                let cleanSub = subjectLine.replace(/^(विषय\s*[-–:]*|subject\s*[-–:]*)/i, '').trim();
+                formattedHtml += `<div class="subject" contenteditable="true" spellcheck="false">\n    <p>विषय – ${cleanSub}</p>\n</div>\n`;
+            }
+
+            // 3. Body Section
+            if (bodyParagraphs.length > 0) {
+                for (let p of bodyParagraphs) {
+                    let cleanP = p.replace(/\s+/g, ' ').replace(/\s+([।,;:.!?])/g, '$1');
+                    formattedHtml += `<p>${cleanP}</p>\n`;
+                }
+            }
+
+            // 4. Concluding Section
+            if (concludingLines.length > 0) {
+                formattedHtml += `<p style="text-align: right; margin-right: 50px; margin-bottom: 5px;">अतः श्रीमान से नम्र</p>\n`;
+                let conclText = concludingLines.join(' ').replace(/^(अतः\s*(श्रीमान\s*से\s*)?(नम्र\s*)?निवेदन\s*है\s*(की|कि)?)/i, '').trim();
+                if (conclText) {
+                    formattedHtml += `<p style="margin-top: 0;">निवेदन है की ${conclText}</p>\n`;
+                } else {
+                    formattedHtml += `<p style="margin-top: 0;">निवेदन है की प्रार्थना स्वीकार करने की कृपा करें जिसके लिये मैं आपका सदा आभारी रहूँगा |</p>\n`;
+                }
+            }
+
+            bodyEl.innerHTML = formattedHtml || `<p>${rawText}</p>`;
+            flashSuccess(bodyEl);
+            closeFormatModal();
+            triggerAutoSave();
+        }
+
+        function applyPresetFormat(presetKey) {
+            const bodyEl = document.getElementById('letter-body');
+            if (!bodyEl) return;
+
+            let content = '';
+            if (presetKey === 'general_app') {
+                content = `
+                <div class="to-section" contenteditable="true" spellcheck="false">
+                    <p>सेवा मे,</p>
+                    <div class="indent-1">
+                        <p>जिला प्रबंधक / संबंधित अधिकारी</p>
+                        <p>बिहार राज्य खाद्य निगम / संबंधित कार्यालय</p>
+                        <div class="indent-2">
+                            <p>भोजपुर, बिहार</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="subject" contenteditable="true" spellcheck="false">
+                    <p>विषय – [यहाँ अपना विषय लिखें / Enter Subject Here]</p>
+                </div>
+                <p>महाशय – सविनय निवेदन है कि मैं सूरज प्रताप सिंह आपके अधीन कार्य करता हूँ | [यहाँ अपना मुख्य विवरण लिखें / Type letter details here] |</p>
+                <p style="text-align: right; margin-right: 50px; margin-bottom: 5px;">अतः श्रीमान से नम्र</p>
+                <p style="margin-top: 0;">निवेदन है कि उक्त विषय पर आवश्यक कार्रवाई करने की कृपा करें जिसके लिए मैं आपका सदा आभारी रहूँगा |</p>`;
+            } else if (presetKey === 'notice') {
+                content = `
+                <div style="text-align: center; margin-bottom: 25px; font-weight: bold; font-size: 18px;" contenteditable="true">
+                    <u>-- आवश्यक सूचना / OFFICIAL NOTICE --</u>
+                </div>
+                <p><b>सर्वसाधारण / संबंधित जनों को सूचित किया जाता है कि</b> [यहाँ सूचना का विस्तृत विवरण लिखें] |</p>
+                <p>उक्त संदर्भ में सभी संबंधित व्यक्ति ससमय आवश्यक दिशा-निर्देशों का पालन सुनिश्चित करेंगे |</p>
+                <p style="margin-top: 20px;"><b>सूचनार्थ एवं आवश्यक कार्यार्थ प्रेषित |</b></p>`;
+            } else if (presetKey === 'undertaking') {
+                content = `
+                <div style="text-align: center; margin-bottom: 25px; font-weight: bold; font-size: 18px;" contenteditable="true">
+                    <u>-- घोषणा / शपथ पत्र (DECLARATION) --</u>
+                </div>
+                <p>मैं, <b>सूरज प्रताप सिंह</b>, ग्राम+पोस्ट+थाना – नारायणपुर, जिला – भोजपुर, बिहार का निवासी हूँ और एतद्द्वारा सत्यनिष्ठा पूर्वक घोषणा करता हूँ कि:</p>
+                <p>1. मेरे द्वारा दी गई सभी जानकारी पूर्णतः सत्य एवं सही है |</p>
+                <p>2. विभागीय नियमों व शर्तों का मेरे द्वारा पूर्णतः पालन किया जाएगा |</p>
+                <p>3. किसी भी विसंगति अथवा त्रुटि के लिए मैं व्यक्तिगत रूप से उत्तरदायी रहूँगा |</p>`;
+            } else if (presetKey === 'clean_paragraphs') {
+                content = `
+                <p>महाशय – सादर निवेदन पूर्वक प्रस्तुत है कि [यहाँ अपना पहला पैराग्राफ लिखें] |</p>
+                <p>[यहाँ अपना दूसरा पैराग्राफ विस्तारपूर्वक लिखें] |</p>
+                <p style="text-align: right; margin-right: 50px; margin-bottom: 5px;">सधन्यवाद,</p>`;
+            }
+
+            bodyEl.innerHTML = content;
+            flashSuccess(bodyEl);
+            closeFormatModal();
+            triggerAutoSave();
+        }
+
+        function insertSectionBlock(type) {
+            const bodyEl = document.getElementById('letter-body');
+            if (!bodyEl) return;
+
+            if (type === 'to') {
+                const toHtml = `
+                <div class="to-section" contenteditable="true" spellcheck="false">
+                    <p>सेवा मे,</p>
+                    <div class="indent-1">
+                        <p>श्रीमान [अधिकारी का पद / Designation]</p>
+                        <p>[विभाग / Department का नाम]</p>
+                        <div class="indent-2">
+                            <p>[जिला / स्थान का नाम]</p>
+                        </div>
+                    </div>
+                </div>`;
+                bodyEl.insertAdjacentHTML('afterbegin', toHtml);
+            } else if (type === 'subject') {
+                const subHtml = `
+                <div class="subject" contenteditable="true" spellcheck="false">
+                    <p>विषय – [यहाँ अपना विषय लिखें / Enter Subject Here]</p>
+                </div>`;
+                const toSec = bodyEl.querySelector('.to-section');
+                if (toSec) {
+                    toSec.insertAdjacentHTML('afterend', subHtml);
+                } else {
+                    bodyEl.insertAdjacentHTML('afterbegin', subHtml);
+                }
+            } else if (type === 'conclusion') {
+                const conclHtml = `
+                <p style="text-align: right; margin-right: 50px; margin-bottom: 5px;">अतः श्रीमान से नम्र</p>
+                <p style="margin-top: 0;">निवेदन है कि [प्रार्थना / अनुरोध] स्वीकार करने की कृपा करें जिसके लिए मैं आपका सदा आभारी रहूँगा |</p>`;
+                bodyEl.insertAdjacentHTML('beforeend', conclHtml);
+            }
+
+            flashSuccess(bodyEl);
+            closeFormatModal();
+            triggerAutoSave();
+        }
+
+        function cleanWhitespaceAndPunctuation() {
+            const bodyEl = document.getElementById('letter-body');
+            if (!bodyEl) return;
+
+            let html = bodyEl.innerHTML;
+            html = html.replace(/&nbsp;/g, ' ')
+                       .replace(/\s+([।,;:.!?])/g, '$1')
+                       .replace(/([।,;:.!?])([^\s।,;:.!?<])/g, '$1 $2')
+                       .replace(/<p>\s*<\/p>/g, '')
+                       .replace(/<p><br><\/p>/g, '');
+            bodyEl.innerHTML = html;
+            flashSuccess(bodyEl);
+            closeFormatModal();
+            triggerAutoSave();
+        }
+
+        // ==========================================
+        // 📥 PDF & SIGNATURE LOGIC
+        // ==========================================
+        function downloadPDF() {
+            const btn = document.getElementById('download-btn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '⏳ Generating...'; btn.style.opacity = '0.7'; btn.style.pointerEvents = 'none';
+            document.body.classList.add('exporting'); 
+            window.getSelection().removeAllRanges();
+            
+            document.querySelector('.page-wrapper').style.height = 'auto';
+
+            setTimeout(() => {
+                htmlToImage.toPng(document.getElementById('document-page'), { quality: 1.0, pixelRatio: 2, backgroundColor: '#ffffff' })
+                .then((dataUrl) => {
+                    const pdf = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+                    pdf.addImage(dataUrl, 'PNG', 0, 0, 210, 297);
+                    pdf.save('Application_Letter.pdf');
+                })
+                .finally(() => { 
+                    document.body.classList.remove('exporting'); 
+                    btn.innerHTML = originalText; 
+                    btn.style.opacity = '1'; 
+                    btn.style.pointerEvents = 'auto'; 
+                    scalePage();
+                });
+            }, 150);
+        }
+
+        let currentTab = 'draw', canvas, ctx, isDrawing = false, canvasInitialized = false;
+        function openSignatureModal() { document.getElementById('signature-modal').style.display = 'flex'; if (!canvasInitialized) { initCanvas(); canvasInitialized = true; } }
+        function closeSignatureModal() { document.getElementById('signature-modal').style.display = 'none'; }
+        function switchTab(e, tabId) {
+            currentTab = tabId; document.querySelectorAll('#signature-modal .tab-content').forEach(el => el.style.display = 'none');
+            document.querySelectorAll('#signature-modal .tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-' + tabId).style.display = 'block'; e.target.classList.add('active');
+        }
+
+        function initCanvas() {
+            canvas = document.getElementById('draw-canvas'); ctx = canvas.getContext('2d');
+            const rect = canvas.getBoundingClientRect(); canvas.width = rect.width || 500; canvas.height = rect.height || 200;
+            ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.strokeStyle = '#000';
+            const getPos = (e) => { const r = canvas.getBoundingClientRect(); return { x: (e.clientX || e.touches[0].clientX) - r.left, y: (e.clientY || e.touches[0].clientY) - r.top }; };
+            const start = (e) => { e.preventDefault(); isDrawing = true; ctx.beginPath(); ctx.moveTo(getPos(e).x, getPos(e).y); };
+            const draw = (e) => { if (!isDrawing) return; e.preventDefault(); ctx.lineTo(getPos(e).x, getPos(e).y); ctx.stroke(); };
+            const stop = () => { isDrawing = false; ctx.closePath(); };
+            canvas.addEventListener('mousedown', start); canvas.addEventListener('mousemove', draw); canvas.addEventListener('mouseup', stop); canvas.addEventListener('mouseout', stop);
+            canvas.addEventListener('touchstart', start, {passive: false}); canvas.addEventListener('touchmove', draw, {passive: false}); canvas.addEventListener('touchend', stop);
+        }
+        function clearCanvas() { ctx.clearRect(0, 0, canvas.width, canvas.height); }
+        function updateTypePreview() { document.getElementById('type-svg-text').textContent = document.getElementById('type-input').value || 'Your Name'; }
+        let uploadSignMode = 'fixed';
+
+        function selectFixedSign() {
+            uploadSignMode = 'fixed';
+            const card = document.getElementById('fixed-sign-card');
+            const badge = document.getElementById('fixed-badge');
+            const customCard = document.getElementById('custom-upload-card');
+            if (card) { card.style.borderColor = '#1976d2'; card.style.background = '#e3f2fd'; }
+            if (badge) { badge.style.display = 'inline-block'; }
+            if (customCard) { customCard.style.borderColor = '#ccc'; customCard.style.background = '#fafafa'; }
+        }
+
+        function selectCustomSign() {
+            uploadSignMode = 'custom';
+            const card = document.getElementById('fixed-sign-card');
+            const badge = document.getElementById('fixed-badge');
+            const customCard = document.getElementById('custom-upload-card');
+            if (card) { card.style.borderColor = '#ddd'; card.style.background = '#fafafa'; }
+            if (badge) { badge.style.display = 'none'; }
+            if (customCard) { customCard.style.borderColor = '#1976d2'; customCard.style.background = '#e3f2fd'; }
+        }
+
+        document.getElementById('upload-input').addEventListener('change', e => {
+            if(e.target.files[0]) {
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    const img = document.getElementById('upload-preview');
+                    img.src = ev.target.result;
+                    img.style.display = 'block';
+                    selectCustomSign();
+                };
+                reader.readAsDataURL(e.target.files[0]);
+            }
+        });
+
+        function insertSignature() {
+            let content = '';
+            if (currentTab === 'draw') {
+                const b = document.createElement('canvas');
+                b.width=canvas.width; b.height=canvas.height;
+                if(canvas.toDataURL() !== b.toDataURL()) content = `<img src="${canvas.toDataURL()}">`;
+            }
+            else if (currentTab === 'type') {
+                const t = document.getElementById('type-input').value;
+                if(t.trim()) content = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 100" width="100%" height="100%"><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" style="font-family: 'Brush Script MT', 'Caveat', cursive; font-size: 60px; fill: #333;">${t}</text></svg>`;
+            }
+            else if (currentTab === 'upload') {
+                if (uploadSignMode === 'custom') {
+                    const img = document.getElementById('upload-preview');
+                    if (img && img.src && img.style.display !== 'none') {
+                        content = `<img src="${img.src}">`;
+                    } else {
+                        content = `<img src="Suraj-sign.png">`;
+                    }
+                } else {
+                    content = `<img src="Suraj-sign.png">`;
+                }
+            }
+            
+            if (content) {
+                const s = document.createElement('div');
+                s.className = 'draggable-signature';
+                s.style.width = '220px';
+                s.style.height = '80px';
+                s.style.left = '60%';
+                s.style.top = '78%';
+                s.innerHTML = `<div class="sig-delete sig-ui-element" onclick="this.parentElement.remove(); triggerAutoSave();">✖</div><div class="sig-content">${content}</div><div class="sig-resize sig-ui-element">↘</div>`;
+                document.getElementById('document-page').appendChild(s);
+                makeInteractive(s);
+                triggerAutoSave();
+            }
+            closeSignatureModal();
+        }
+
+        function makeInteractive(el) {
+            let isDragging = false, isResizing = false, startX, startY, initX, initY, initW, initH;
+            const resizer = el.querySelector('.sig-resize');
+            const getEvent = e => e.type.includes('touch') ? e.touches[0] : e;
+
+            el.addEventListener('mousedown', e => startDrag(e)); el.addEventListener('touchstart', e => startDrag(e), {passive: false});
+            if (resizer) {
+                resizer.addEventListener('mousedown', e => startResize(e)); resizer.addEventListener('touchstart', e => startResize(e), {passive: false});
+            }
+
+            function startDrag(e) {
+                if (e.target.classList.contains('sig-resize') || e.target.classList.contains('sig-delete')) return;
+                isDragging = true; startX = getEvent(e).clientX; startY = getEvent(e).clientY; initX = el.offsetLeft; initY = el.offsetTop;
+                document.addEventListener('mousemove', drag); document.addEventListener('touchmove', drag, {passive: false});
+                document.addEventListener('mouseup', stopDrag); document.addEventListener('touchend', stopDrag);
+            }
+            function drag(e) { if (!isDragging) return; e.preventDefault(); el.style.left = `${initX + (getEvent(e).clientX - startX)}px`; el.style.top = `${initY + (getEvent(e).clientY - startY)}px`; }
+            function stopDrag() { 
+                if (isDragging) {
+                    isDragging = false; 
+                    document.removeEventListener('mousemove', drag); document.removeEventListener('touchmove', drag); document.removeEventListener('mouseup', stopDrag); document.removeEventListener('touchend', stopDrag); 
+                    triggerAutoSave();
+                }
+            }
+
+            function startResize(e) {
+                e.stopPropagation(); e.preventDefault(); isResizing = true; startX = getEvent(e).clientX; startY = getEvent(e).clientY; initW = el.offsetWidth; initH = el.offsetHeight;
+                document.addEventListener('mousemove', resize); document.addEventListener('touchmove', resize, {passive: false});
+                document.addEventListener('mouseup', stopResize); document.addEventListener('touchend', stopResize);
+            }
+            function resize(e) { if (!isResizing) return; e.preventDefault(); el.style.width = `${initW + (getEvent(e).clientX - startX)}px`; el.style.height = `${initH + (getEvent(e).clientY - startY)}px`; }
+            function stopResize() { 
+                if (isResizing) {
+                    isResizing = false; 
+                    document.removeEventListener('mousemove', resize); document.removeEventListener('touchmove', resize); document.removeEventListener('mouseup', stopResize); document.removeEventListener('touchend', stopResize); 
+                    triggerAutoSave();
+                }
+            }
+        }
+
+        // ==========================================
+        // 🚀 INITIALIZATION & EVENT LISTENERS
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            initAuth();
+            scalePage();
+        });
+
+        // ==========================================
+        // 🔒 GLOBAL SCOPE BINDINGS
+        // ==========================================
+        window.changeTemplate = changeTemplate;
+        window.openFormatModal = openFormatModal;
+        window.closeFormatModal = closeFormatModal;
+        window.switchFormatTab = switchFormatTab;
+        window.runSmartAutoFormat = runSmartAutoFormat;
+        window.applyPresetFormat = applyPresetFormat;
+        window.insertSectionBlock = insertSectionBlock;
+        window.cleanWhitespaceAndPunctuation = cleanWhitespaceAndPunctuation;
+        window.formatWithAI = formatWithAI;
+        window.openDetailsModal = openDetailsModal;
+        window.closeDetailsModal = closeDetailsModal;
+        window.applyDetails = applyDetails;
+        window.openAIModal = openAIModal;
+        window.closeAIModal = closeAIModal;
+        window.switchAITab = switchAITab;
+        window.draftLetterWithAI = draftLetterWithAI;
+        window.enhanceLetterWithAI = enhanceLetterWithAI;
+        window.instructAI = instructAI;
+        window.downloadPDF = downloadPDF;
+        window.openSignatureModal = openSignatureModal;
+        window.closeSignatureModal = closeSignatureModal;
+        window.switchTab = switchTab;
+        window.clearCanvas = clearCanvas;
+        window.updateTypePreview = updateTypePreview;
+        window.selectFixedSign = selectFixedSign;
+        window.selectCustomSign = selectCustomSign;
+        window.insertSignature = insertSignature;
+
+        // Auth & Drafts exports
+        window.lockApp = lockApp;
+        window.unlockApp = unlockApp;
+        window.handleLogin = handleLogin;
+        window.handleLogout = handleLogout;
+        window.toggleUserDropdown = toggleUserDropdown;
+        window.openDraftsModal = openDraftsModal;
+        window.closeDraftsModal = closeDraftsModal;
+        window.startNewLetter = startNewLetter;
+        window.dismissResumeBanner = dismissResumeBanner;
+        window.saveCurrentDraft = saveCurrentDraft;
+        window.openDraftById = openDraftById;
+        window.deleteDraftById = deleteDraftById;
+        window.filterDraftsList = filterDraftsList;
+    </script>
+</body>
+</html>

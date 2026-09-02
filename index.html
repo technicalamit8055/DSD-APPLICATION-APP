@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#1976d2">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>Letter Studio</title>
+    <title>Letter Studio | Cloud Auto-Save & Multi-Device</title>
     
     <!-- PWA Manifest Injection -->
     <link rel="manifest" id="pwa-manifest">
@@ -58,25 +58,76 @@
         [contenteditable="true"]:hover { outline: 1px dashed #ccc; background-color: #fafafa; }
         [contenteditable="true"]:focus { outline: 2px dashed #4a90e2; background-color: #fff; }
         
-        /* Universal Responsive Toolbar Styles - COMPACT VERSION */
-        .toolbar { background-color: white; padding: 8px 15px; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 15px; display: flex; align-items: center; justify-content: space-between; gap: 10px; position: sticky; top: 10px; z-index: 1000; width: 95%; max-width: 1200px; box-sizing: border-box; flex-wrap: wrap; }
-        .toolbar-info { flex-grow: 1; min-width: 150px; }
+        /* Universal Responsive Toolbar Styles */
+        .toolbar { background-color: white; padding: 10px 18px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; position: sticky; top: 10px; z-index: 1000; width: 95%; max-width: 1200px; box-sizing: border-box; flex-wrap: wrap; }
+        .toolbar-info { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .toolbar-brand { display: flex; flex-direction: column; }
         .toolbar-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
-        .toolbar-actions button, .toolbar-actions select { padding: 6px 12px; font-size: 13px; cursor: pointer; border: none; border-radius: 4px; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.2); transition: all 0.2s; outline: none; }
-        .toolbar-actions button:hover { transform: translateY(-1px); box-shadow: 0 4px 6px rgba(0,0,0,0.25); }
-        .toolbar-actions select { border: 1px solid #ccc; background: white; color: #333; }
+        .toolbar-actions button, .toolbar-actions select { padding: 7px 12px; font-size: 13px; cursor: pointer; border: none; border-radius: 6px; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.1); transition: all 0.2s; outline: none; }
+        .toolbar-actions button:hover { transform: translateY(-1px); box-shadow: 0 4px 8px rgba(0,0,0,0.18); }
+        .toolbar-actions select { border: 1px solid #cbd5e1; background: white; color: #333; }
 
-        /* Tablet Responsive Styles */
+        /* Cloud Sync Status Badge */
+        .sync-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer; transition: all 0.3s; }
+        .sync-saved { background: #e8f5e9; color: #2e7d32; border: 1px solid #c8e6c9; }
+        .sync-saving { background: #e3f2fd; color: #1565c0; border: 1px solid #bbdefb; animation: pulse 1.2s infinite; }
+        .sync-offline { background: #fff3e0; color: #ef6c00; border: 1px solid #ffe0b2; }
+        .sync-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; background-color: currentColor; }
+        @keyframes pulse { 0% { opacity: 0.6; } 50% { opacity: 1; } 100% { opacity: 0.6; } }
+
+        /* User Profile Pill */
+        .user-pill-container { position: relative; }
+        .user-pill { display: inline-flex; align-items: center; gap: 8px; background: #f1f5f9; border: 1px solid #cbd5e1; padding: 5px 12px; border-radius: 20px; font-size: 13px; font-weight: bold; color: #334155; cursor: pointer; transition: background 0.2s; }
+        .user-pill:hover { background: #e2e8f0; }
+        .user-avatar { width: 22px; height: 22px; border-radius: 50%; background: #1976d2; color: white; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold; }
+        .user-dropdown-menu { position: absolute; right: 0; top: 115%; background: white; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); border: 1px solid #e2e8f0; width: 190px; display: none; flex-direction: column; z-index: 1200; overflow: hidden; }
+        .user-dropdown-menu.show { display: flex; }
+        .dropdown-item { padding: 10px 14px; font-size: 13px; color: #334155; display: flex; align-items: center; gap: 8px; cursor: pointer; transition: background 0.2s; border: none; background: none; width: 100%; text-align: left; box-sizing: border-box; }
+        .dropdown-item:hover { background: #f8fafc; color: #0f172a; }
+        .dropdown-item.text-danger { color: #dc2626; }
+        .dropdown-item.text-danger:hover { background: #fee2e2; }
+
+        /* Active Session Resume Banner */
+        .resume-banner { width: 95%; max-width: 1200px; background: #e0f2fe; border: 1px solid #bae6fd; border-radius: 8px; padding: 10px 16px; margin-bottom: 12px; display: none; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; color: #0369a1; box-sizing: border-box; animation: slideDown 0.3s ease-out; }
+        @keyframes slideDown { from { transform: translateY(-8px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .banner-btn { padding: 5px 12px; font-size: 12px; border-radius: 4px; font-weight: bold; cursor: pointer; border: none; }
+        .banner-btn-primary { background: #0284c7; color: white; }
+        .banner-btn-secondary { background: white; border: 1px solid #bae6fd; color: #0369a1; }
+
+        /* Draft Cards & Grid in Drafts Modal */
+        .drafts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 15px; max-height: 55vh; overflow-y: auto; padding: 2px; }
+        .draft-card { border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; background: white; box-shadow: 0 2px 6px rgba(0,0,0,0.03); display: flex; flex-direction: column; justify-content: space-between; transition: all 0.2s; }
+        .draft-card:hover { border-color: #1976d2; transform: translateY(-2px); box-shadow: 0 6px 14px rgba(25,118,210,0.12); }
+        .draft-card.active-draft-card { border: 2px solid #1976d2; background: #f8fbff; }
+        .draft-badge { display: inline-block; font-size: 11px; font-weight: bold; padding: 2px 8px; border-radius: 12px; background: #e0f2fe; color: #0369a1; margin-bottom: 6px; }
+        .draft-card-title { font-weight: bold; font-size: 14px; color: #0f172a; margin-bottom: 6px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .draft-card-time { font-size: 11px; color: #64748b; margin-bottom: 10px; }
+        .draft-card-actions { display: flex; gap: 6px; justify-content: flex-end; margin-top: 10px; border-top: 1px solid #f1f5f9; padding-top: 10px; }
+        .btn-draft-action { padding: 5px 10px; font-size: 12px; border-radius: 4px; cursor: pointer; font-weight: bold; border: none; }
+        .btn-open { background: #1976d2; color: white; }
+        .btn-open:hover { background: #1565c0; }
+        .btn-delete { background: #fee2e2; color: #dc2626; }
+        .btn-delete:hover { background: #fecaca; }
+
+        /* Auth Form Elements */
+        .auth-form-group { margin-bottom: 14px; }
+        .auth-label { display: block; font-weight: bold; font-size: 13px; margin-bottom: 5px; color: #334155; }
+        .auth-input { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; box-sizing: border-box; }
+        .auth-input:focus { outline: none; border-color: #1976d2; box-shadow: 0 0 0 3px rgba(25,118,210,0.15); }
+        .auth-error { background: #fee2e2; color: #b91c1c; padding: 8px 12px; border-radius: 6px; font-size: 13px; margin-bottom: 12px; display: none; }
+        .auth-submit-btn { width: 100%; padding: 12px; border: none; border-radius: 6px; background: #1976d2; color: white; font-weight: bold; font-size: 15px; cursor: pointer; }
+        .auth-submit-btn:hover { background: #1565c0; }
+
+        /* Responsive Styles */
         @media (max-width: 992px) {
             .toolbar { flex-direction: row; padding: 10px; align-items: center; }
-            .toolbar-actions { width: 100%; justify-content: space-between; margin-top: 5px; }
+            .toolbar-actions { width: 100%; justify-content: space-between; margin-top: 6px; }
             .toolbar-actions button, .toolbar-actions select { flex-grow: 1; text-align: center; }
         }
 
-        /* Mobile Responsive Styles - COMPACT VERSION */
         @media (max-width: 600px) {
             body { padding: 5px; }
-            .toolbar { top: 5px; padding: 10px; border-radius: 6px; width: 100%; margin-bottom: 10px; }
+            .toolbar { top: 5px; padding: 10px; border-radius: 6px; width: 100%; margin-bottom: 8px; }
             .toolbar-actions { flex-direction: row; align-items: stretch; width: 100%; gap: 6px; }
             .toolbar-actions select { width: 100%; }
             .toolbar-actions button { width: calc(50% - 3px); margin: 0; padding: 8px; font-size: 12px; }
@@ -92,7 +143,7 @@
         .sig-delete { position: absolute; left: -12px; top: -12px; width: 24px; height: 24px; background: #d32f2f; color: white; border-radius: 50%; text-align: center; line-height: 22px; font-size: 14px; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.3); z-index: 501; font-weight: bold; }
 
         .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 10px; box-sizing: border-box; }
-        .modal-content { background: white; padding: 20px; border-radius: 12px; width: 100%; max-width: 550px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); max-height: 90vh; overflow-y: auto; box-sizing: border-box; }
+        .modal-content { background: white; padding: 20px; border-radius: 12px; width: 100%; max-width: 580px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); max-height: 90vh; overflow-y: auto; box-sizing: border-box; }
         .tabs { display: flex; border-bottom: 2px solid #eee; margin-bottom: 15px; }
         .tab-btn { padding: 8px 15px; border: none; background: none; flex-grow: 1; cursor: pointer; font-size: 15px; border-bottom: 3px solid transparent; color: #555; }
         .tab-btn.active { border-bottom: 3px solid #1976d2; color: #1976d2; font-weight: bold; }
@@ -117,16 +168,47 @@
         body.exporting .dynamic-field { background-color: transparent !important; border-bottom: none !important; }
         body.exporting .page { box-shadow: none !important; width: 210mm !important; height: 297mm !important; border: none !important; margin: 0 !important; transform: none !important; }
         body.exporting .page-wrapper { height: auto !important; }
+
+        /* Mandatory App Lock Gate */
+        body.locked { overflow: hidden !important; }
+        body.locked #main-app-container { filter: blur(14px) grayscale(60%); pointer-events: none !important; user-select: none !important; opacity: 0.15; transition: all 0.3s ease; }
+        #main-app-container { transition: filter 0.3s ease, opacity 0.3s ease; width: 100%; display: flex; flex-direction: column; align-items: center; }
     </style>
 </head>
 <body>
 
+    <div id="main-app-container">
+        <!-- Active Session Resume Banner -->
+        <div id="resume-banner" class="resume-banner no-print">
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <span>📄 <strong>पूर्व सत्र पुनः प्राप्त:</strong> "<span id="resume-draft-title">...</span>" (<span id="resume-draft-time">अभी</span>)</span>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center;">
+            <button onclick="startNewLetter()" class="banner-btn banner-btn-secondary">➕ New Letter</button>
+            <button onclick="openDraftsModal()" class="banner-btn banner-btn-primary">📑 All Drafts</button>
+            <span onclick="dismissResumeBanner()" style="cursor: pointer; font-weight: bold; margin-left: 6px;" title="Dismiss">✖</span>
+        </div>
+    </div>
+
+    <!-- Universal Toolbar -->
     <div class="no-print toolbar">
         <div class="toolbar-info">
-            <h3 style="margin: 0; color: #333; font-size: 16px;">✏️ Letter Studio App</h3>
-            <p style="margin: 2px 0 0 0; font-size: 12px; color: #666;">Auto-fill details, use AI, and download as PDF.</p>
+            <div class="toolbar-brand">
+                <h3 style="margin: 0; color: #333; font-size: 16px; display: flex; align-items: center; gap: 6px;">
+                    ✏️ Letter Studio App
+                </h3>
+                <p style="margin: 2px 0 0 0; font-size: 11px; color: #666;">Auto-fill details, AI assistant & cloud auto-save</p>
+            </div>
+            
+            <!-- Cloud Auto-save Sync Pill -->
+            <div id="sync-status-badge" class="sync-badge sync-saved" onclick="saveCurrentDraft(true)" title="Click to force save now">
+                <span class="sync-dot"></span>
+                <span id="sync-status-text">☁️ Cloud Synced</span>
+            </div>
         </div>
+
         <div class="toolbar-actions">
+            <!-- Template Selector -->
             <select id="template-select" onchange="changeTemplate()">
                 <option value="default">📄 गाड़ि को मेरे खाते से हटाने के संबंध मे</option>
                 <option value="blank_letterhead">📄 सादा लेटरहेड (Blank Letterhead)</option>
@@ -134,6 +216,8 @@
                 <option value="transfer">📄 पुराना गाड़ी ट्रांसफर का दरखास</option>
                 <option value="new_vehicle">📄 नया गाड़ी लगाने का दरखास</option>
             </select>
+
+            <!-- Action Buttons -->
             <button onclick="openFormatModal()" style="background-color: #00897b; color: white;">
                 🪄 Auto Format
             </button>
@@ -149,6 +233,138 @@
             <button id="download-btn" onclick="downloadPDF()" style="background-color: #d32f2f; color: white;">
                 📥 Download PDF
             </button>
+
+            <!-- Drafts Management Button -->
+            <button onclick="openDraftsModal()" style="background-color: #475569; color: white;" title="View all your saved drafts">
+                📑 Drafts <span id="drafts-count-badge" style="background: rgba(255,255,255,0.25); padding: 1px 6px; border-radius: 10px; font-size: 11px; margin-left: 2px;">0</span>
+            </button>
+
+            <!-- New Letter Button -->
+            <button onclick="startNewLetter()" style="background-color: #059669; color: white;" title="Start a fresh new letter">
+                ➕ New
+            </button>
+
+            <!-- User Authentication Container -->
+            <div id="auth-user-container" class="user-pill-container">
+                <button onclick="lockApp()" style="background-color: #2563eb; color: white;">
+                    🔐 Sign In
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Letter Page Wrapper -->
+    <div class="page-wrapper">
+        <div class="page" id="document-page">
+            <div class="header" contenteditable="true" spellcheck="false">
+                <h1>सूरज प्रताप सिंह</h1>
+                <h3>परिवहन सह हथालन अभिकर्ता (DSD) भोजपुर</h3>
+                <p>ग्राम+पोस्ट+थाना – नारायणपुर,प्रखण्ड – <span class="dynamic-block dynamic-field">अगियाओं</span> ,जिला – भोजपुर,बिहार - 802201</p>
+                <p class="contact">Contact : 9431077105,Email Id – spsingh150393@gmail.com</p>
+            </div>
+
+            <div class="ref-date">
+                <div contenteditable="true" spellcheck="false">Ref ................</div>
+                <div contenteditable="true" spellcheck="false">Date – <span id="dynamic-date" class="dynamic-field">09/04/2026</span></div>
+            </div>
+            <div class="line"></div>
+
+            <div class="to-section" contenteditable="true" spellcheck="false">
+                <p>सेवा मे,</p>
+                <div class="indent-1">
+                    <p>जिला प्रबंधक</p>
+                    <p>बिहार राज्य खाद्य निगम</p>
+                    <div class="indent-2">
+                        <p>भोजपुर बिहार</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="subject" contenteditable="true" spellcheck="false">
+                <p>विषय - <span class="dynamic-vehicle dynamic-field">BR 3G 4365</span> नंबर गाड़ि को मेरे खाते से हटाने के संबंध मे</p>
+            </div>
+
+            <div class="body-text" id="letter-body" contenteditable="true" spellcheck="false">
+                <p>महाशय - निवेदन पूर्वक कहना है की मैं सूरज प्रताप सिंह जो आपके अधीनस्त परिवहन सह हथालन अभिकर्ता डोर के रूप मे कार्य करता हूँ | वर्तमान मे <span class="dynamic-block dynamic-field">गड़हनी</span> गोदाम पर <span class="dynamic-vehicle dynamic-field">BR 3G 4365</span> नंबर पिकअप चलता था लेकिन उसके मालिक द्वरा उसकी बिक्री कर दी गई है जिससे वो गाड़ी अब नहीं चलेगा |</p>
+                
+                <p style="text-align: right; margin-right: 50px; margin-bottom: 5px;">अतः श्रीमान से नम्र</p>
+                <p style="margin-top: 0;">निवेदन है की <span class="dynamic-vehicle dynamic-field">BR 3G 4365</span> नंबर गाड़ि को मेरे खाते से हटाने की कृपा करें जिसके लिए मैं आपका सद्य आभारी रहूँगा |</p>
+            </div>
+
+            <div class="signature-section">
+                <div class="signature-box" contenteditable="true" spellcheck="false">
+                    <p>विस्वास भाजन</p>
+                    <div class="signature-mark" onclick="openSignatureModal()" title="Click to add signature here">
+                        <span class="no-print" style="color: #999; font-size: 14px; line-height: 40px;">(Click to add signature)</span>
+                    </div>
+                    <p>नाम - सूरज प्रताप सिंह</p>
+                    <p>ग्राम +पोस्ट +थाना – नारायणपुर ,भोजपुर ,बिहार</p>
+                    <p>मो 0 – 9431077105</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div> <!-- End #main-app-container -->
+
+    <!-- Mandatory Authentication Modal (Sign In Only) -->
+    <div id="auth-modal" class="modal-overlay no-print" style="display: flex;">
+        <div class="modal-content" style="max-width: 420px; text-align: center;">
+            <div style="font-size: 40px; margin-bottom: 6px;">🔐</div>
+            <h2 style="margin: 0 0 6px 0; color: #1e293b; font-size: 22px;">Letter Studio - Sign In</h2>
+            <p style="color: #64748b; margin-top: 0; margin-bottom: 14px; font-size: 13px;">
+                आगे बढ़ने के लिए कृपया लॉगिन करें।<br>
+                (Please sign in to access your letters & drafts).
+            </p>
+
+            <div id="auth-error-box" class="auth-error" style="text-align: left;"></div>
+
+            <!-- Login Form Only -->
+            <form id="login-form" onsubmit="handleLogin(event)" style="display: block; text-align: left;">
+                <div class="auth-form-group">
+                    <label class="auth-label">Username (यूज़रनेम)</label>
+                    <input type="text" id="login-username" class="auth-input" placeholder="Enter your username" required autocomplete="username">
+                </div>
+                <div class="auth-form-group">
+                    <label class="auth-label">Password (पासवर्ड)</label>
+                    <input type="password" id="login-password" class="auth-input" placeholder="Enter your password" required autocomplete="current-password">
+                </div>
+                <button type="submit" id="btn-submit-login" class="auth-submit-btn">
+                    लॉगिन करें (Sign In)
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Drafts Management Modal -->
+    <div id="drafts-modal" class="modal-overlay no-print" style="display: none;">
+        <div class="modal-content" style="max-width: 680px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <h2 style="margin: 0; color: #1e293b; font-size: 20px;">📑 My Saved Drafts</h2>
+                <span onclick="closeDraftsModal()" style="cursor: pointer; font-size: 20px; color: #64748b;">✖</span>
+            </div>
+            <p style="color: #64748b; font-size: 13px; margin-top: 0;">
+                All letters you work on are automatically saved here. Pick up any letter right where you left off.
+            </p>
+
+            <div style="display: flex; gap: 10px; margin-bottom: 12px;">
+                <input type="text" id="draft-search-input" oninput="filterDraftsList()" placeholder="🔍 Search drafts by title..." style="flex-grow: 1; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
+                <button onclick="startNewLetter(); closeDraftsModal();" style="padding: 8px 14px; background: #059669; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 13px;">
+                    ➕ New Letter
+                </button>
+            </div>
+
+            <div id="drafts-loading" style="text-align: center; padding: 20px; color: #64748b; display: none;">
+                <div class="spinner" style="margin: 0 auto 10px auto;"></div>
+                <span>Loading drafts from cloud...</span>
+            </div>
+
+            <div id="drafts-list-container" class="drafts-grid">
+                <!-- Dynamically populated draft cards -->
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; margin-top: 15px;">
+                <button onclick="closeDraftsModal()" style="padding: 8px 16px; border-radius: 4px; border: 1px solid #ccc; background: #fff; cursor: pointer; font-size: 13px; font-weight: bold;">Close</button>
+            </div>
         </div>
     </div>
 
@@ -229,6 +445,7 @@
         </div>
     </div>
 
+    <!-- Quick Details Modal -->
     <div id="details-modal" class="modal-overlay no-print" style="display: none;">
         <div class="modal-content">
             <h2 style="margin-top: 0; margin-bottom: 5px; color: #333; font-size: 20px;">📝 Fill Document Details</h2>
@@ -269,6 +486,7 @@
         </div>
     </div>
 
+    <!-- AI Modal -->
     <div id="ai-modal" class="modal-overlay no-print" style="display: none;">
         <div class="modal-content">
             <h2 style="margin-top: 0; margin-bottom: 5px; color: #333; font-size: 20px;">✨ AI Letter Assistant</h2>
@@ -303,6 +521,7 @@
         </div>
     </div>
 
+    <!-- Signature Modal -->
     <div id="signature-modal" class="modal-overlay no-print" style="display: none;">
         <div class="modal-content">
             <h2 style="margin-top: 0; margin-bottom: 15px; font-size: 20px;">Add Signature</h2>
@@ -348,6 +567,7 @@
                     <img id="upload-preview" style="max-height: 70px; margin-top: 10px; display: none; margin-left: auto; margin-right: auto; border: 1px solid #ddd; border-radius: 4px; background: white;">
                 </div>
             </div>
+
             <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
                 <button onclick="closeSignatureModal()" style="padding: 8px 16px; border-radius: 4px; border: 1px solid #ccc; background: #fff; cursor: pointer; font-size: 14px; font-weight: bold;">Cancel</button>
                 <button onclick="insertSignature()" style="padding: 8px 16px; border-radius: 4px; border: none; background: #4caf50; color: white; font-weight: bold; cursor: pointer; font-size: 14px;">➕ Insert</button>
@@ -355,80 +575,29 @@
         </div>
     </div>
 
-    <div class="page-wrapper">
-        <div class="page" id="document-page">
-            <div class="header" contenteditable="true" spellcheck="false">
-                <h1>सूरज प्रताप सिंह</h1>
-                <h3>परिवहन सह हथालन अभिकर्ता (DSD) भोजपुर</h3>
-                <p>ग्राम+पोस्ट+थाना – नारायणपुर,प्रखण्ड – <span class="dynamic-block dynamic-field">अगियाओं</span> ,जिला – भोजपुर,बिहार - 802201</p>
-                <p class="contact">Contact : 9431077105,Email Id – spsingh150393@gmail.com</p>
-            </div>
-
-            <div class="ref-date">
-                <div contenteditable="true" spellcheck="false">Ref ................</div>
-                <div contenteditable="true" spellcheck="false">Date – <span id="dynamic-date" class="dynamic-field">09/04/2026</span></div>
-            </div>
-            <div class="line"></div>
-
-            <div class="to-section" contenteditable="true" spellcheck="false">
-                <p>सेवा मे,</p>
-                <div class="indent-1">
-                    <p>जिला प्रबंधक</p>
-                    <p>बिहार राज्य खाद्य निगम</p>
-                    <div class="indent-2">
-                        <p>भोजपुर बिहार</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="subject" contenteditable="true" spellcheck="false">
-                <p>विषय - <span class="dynamic-vehicle dynamic-field">BR 3G 4365</span> नंबर गाड़ि को मेरे खाते से हटाने के संबंध मे</p>
-            </div>
-
-            <div class="body-text" id="letter-body" contenteditable="true" spellcheck="false">
-                <p>महाशय - निवेदन पूर्वक कहना है की मैं सूरज प्रताप सिंह जो आपके अधीनस्त परिवहन सह हथालन अभिकर्ता डोर के रूप मे कार्य करता हूँ | वर्तमान मे <span class="dynamic-block dynamic-field">गड़हनी</span> गोदाम पर <span class="dynamic-vehicle dynamic-field">BR 3G 4365</span> नंबर पिकअप चलता था लेकिन उसके मालिक द्वरा उसकी बिक्री कर दी गई है जिससे वो गाड़ी अब नहीं चलेगा |</p>
-                
-                <p style="text-align: right; margin-right: 50px; margin-bottom: 5px;">अतः श्रीमान से नम्र</p>
-                <p style="margin-top: 0;">निवेदन है की <span class="dynamic-vehicle dynamic-field">BR 3G 4365</span> नंबर गाड़ि को मेरे खाते से हटाने की कृपा करें जिसके लिए मैं आपका सद्य आभारी रहूँगा |</p>
-            </div>
-
-            <div class="signature-section">
-                <div class="signature-box" contenteditable="true" spellcheck="false">
-                    <p>विस्वास भाजन</p>
-                    <div class="signature-mark" onclick="openSignatureModal()" title="Click to add signature here">
-                        <span class="no-print" style="color: #999; font-size: 14px; line-height: 40px;">(Click to add signature)</span>
-                    </div>
-                    <p>नाम - सूरज प्रताप सिंह</p>
-                    <p>ग्राम +पोस्ट +थाना – नारायणपुर ,भोजपुर ,बिहार</p>
-                    <p>मो 0 – 9431077105</p>
-                </div>
-            </div>
-        </div>
-    </div>
-
+    <!-- Scripts -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
     <script>
         // ==========================================
-        // 💻 ALL DEVICES RESPONSIVE SCALING LOGIC
+        // 💻 RESPONSIVE SCALING LOGIC
         // ==========================================
         function scalePage() {
             if (document.body.classList.contains('exporting')) return;
             const wrapper = document.querySelector('.page-wrapper');
             const page = document.getElementById('document-page');
+            if (!page || !wrapper) return;
             
-            // Calculate available width. Subtract padding based on screen size.
             const padding = window.innerWidth <= 600 ? 10 : 40; 
             const availableWidth = window.innerWidth - padding; 
-            const pagePhysicalWidth = 794; // roughly 210mm in px at standard 96dpi
+            const pagePhysicalWidth = 794; 
 
             if (availableWidth < pagePhysicalWidth) {
                 const scale = availableWidth / pagePhysicalWidth;
                 page.style.transform = `scale(${scale})`;
                 page.style.transformOrigin = 'top center';
-                // Adjust container height to match scaled child
-                wrapper.style.height = `${1122 * scale}px`; // 297mm height scaled
+                wrapper.style.height = `${1122 * scale}px`;
             } else {
                 page.style.transform = 'none';
                 wrapper.style.height = 'auto';
@@ -548,7 +717,7 @@
                     <p>मो 0 – 9431077105</p>
                 </div>
             </div>`,
-            
+
             "transfer": `
             <div class="header" contenteditable="true" spellcheck="false">
                 <h1>सूरज प्रताप सिंह</h1>
@@ -638,7 +807,614 @@
             if (letterTemplates[selected]) {
                 document.querySelectorAll('.draggable-signature').forEach(sig => sig.remove());
                 document.getElementById('document-page').innerHTML = letterTemplates[selected];
+                triggerAutoSave();
             }
+        }
+
+        // ==========================================
+        // 🔐 MANDATORY AUTHENTICATION & LOCK GATE
+        // ==========================================
+        let currentUser = null;
+        let authToken = localStorage.getItem('dsd_letter_token') || null;
+        let activeDraftId = localStorage.getItem('dsd_active_draft_id') || null;
+        let autoSaveTimer = null;
+        let cachedDraftsList = [];
+
+        function lockApp() {
+            document.body.classList.add('locked');
+            const authModal = document.getElementById('auth-modal');
+            if (authModal) authModal.style.display = 'flex';
+            currentUser = null;
+            renderUserUI();
+            const userInput = document.getElementById('login-username');
+            if (userInput) userInput.focus();
+        }
+
+        function unlockApp() {
+            document.body.classList.remove('locked');
+            const authModal = document.getElementById('auth-modal');
+            if (authModal) authModal.style.display = 'none';
+        }
+
+        async function initAuth() {
+            lockApp(); // Always locked until verified
+            if (authToken) {
+                try {
+                    const res = await fetch('/api/auth/me', {
+                        headers: { 'Authorization': `Bearer ${authToken}` }
+                    });
+                    if (res.ok) {
+                        const data = await res.json();
+                        currentUser = data.user;
+                        unlockApp();
+                        renderUserUI();
+                        fetchDraftsCount();
+                        checkActiveDraft();
+                        return;
+                    }
+                } catch (e) {
+                    console.warn('Auth check offline or failed:', e.message);
+                }
+            }
+            // Invalid or missing credentials: keep locked
+            lockApp();
+        }
+
+        function renderUserUI() {
+            const container = document.getElementById('auth-user-container');
+            if (!container) return;
+
+            if (currentUser) {
+                const initial = (currentUser.fullName || currentUser.username || 'U').charAt(0).toUpperCase();
+                container.innerHTML = `
+                    <div class="user-pill" onclick="toggleUserDropdown(event)" id="user-pill-btn">
+                        <div class="user-avatar">${initial}</div>
+                        <span>${currentUser.fullName || currentUser.username}</span>
+                        <span style="font-size: 10px;">▼</span>
+                    </div>
+                    <div id="user-dropdown" class="user-dropdown-menu">
+                        <div style="padding: 10px 14px; border-bottom: 1px solid #f1f5f9; font-size: 12px; color: #64748b;">
+                            Signed in as:<br><strong style="color: #0f172a;">@${currentUser.username}</strong>
+                        </div>
+                        <button class="dropdown-item" onclick="openDraftsModal()">
+                            📑 My Drafts (${cachedDraftsList.length})
+                        </button>
+                        <button class="dropdown-item" onclick="startNewLetter()">
+                            ➕ New Letter
+                        </button>
+                        <button class="dropdown-item text-danger" onclick="handleLogout()">
+                            🚪 Sign Out
+                        </button>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <button onclick="lockApp()" style="background-color: #2563eb; color: white;">
+                        🔐 Sign In
+                    </button>
+                `;
+            }
+        }
+
+        function toggleUserDropdown(e) {
+            e.stopPropagation();
+            const dropdown = document.getElementById('user-dropdown');
+            if (dropdown) dropdown.classList.toggle('show');
+        }
+
+        window.addEventListener('click', (e) => {
+            const dropdown = document.getElementById('user-dropdown');
+            if (dropdown && !e.target.closest('#user-pill-btn')) {
+                dropdown.classList.remove('show');
+            }
+        });
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const errBox = document.getElementById('auth-error-box');
+            errBox.style.display = 'none';
+            const btn = document.getElementById('btn-submit-login');
+            const originalText = btn.innerText;
+            btn.innerText = 'Signing in...';
+            btn.disabled = true;
+
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value;
+
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    throw new Error(data.error || 'Invalid username or password');
+                }
+
+                authToken = data.token;
+                currentUser = data.user;
+                localStorage.setItem('dsd_letter_token', authToken);
+                localStorage.setItem('dsd_letter_user', JSON.stringify(currentUser));
+
+                unlockApp();
+                renderUserUI();
+                fetchDraftsCount();
+                checkActiveDraft();
+            } catch (err) {
+                errBox.innerText = err.message;
+                errBox.style.display = 'block';
+            } finally {
+                btn.innerText = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        function handleLogout() {
+            if (confirm('Are you sure you want to sign out?')) {
+                authToken = null;
+                currentUser = null;
+                activeDraftId = null;
+                localStorage.removeItem('dsd_letter_token');
+                localStorage.removeItem('dsd_letter_user');
+                localStorage.removeItem('dsd_active_draft_id');
+                cachedDraftsList = [];
+                updateDraftCountBadge(0);
+                lockApp();
+            }
+        }
+
+        // ==========================================
+        // ☁️ CLOUD AUTO-SAVE ENGINE
+        // ==========================================
+        function setSyncStatus(status, text) {
+            const badge = document.getElementById('sync-status-badge');
+            const label = document.getElementById('sync-status-text');
+            if (!badge || !label) return;
+
+            badge.className = `sync-badge sync-${status}`;
+            if (status === 'saved') {
+                label.innerHTML = `☁️ ${text || 'Cloud Synced'}`;
+            } else if (status === 'saving') {
+                label.innerHTML = `🔄 ${text || 'Saving...'}`;
+            } else {
+                label.innerHTML = `⚠️ ${text || 'Local Only'}`;
+            }
+        }
+
+        function extractLetterTitle() {
+            const subjectEl = document.querySelector('.subject');
+            if (subjectEl) {
+                const subText = subjectEl.innerText.replace(/^(विषय\s*[-–:]*|subject\s*[-–:]*)/i, '').trim();
+                if (subText) return subText.slice(0, 80);
+            }
+            const bodyEl = document.getElementById('letter-body');
+            if (bodyEl && bodyEl.innerText.trim()) {
+                const firstLine = bodyEl.innerText.trim().split('\n')[0];
+                return firstLine.slice(0, 60) + '...';
+            }
+            return 'पत्र ड्राफ्ट (Letter Draft)';
+        }
+
+        function serializeSignatures() {
+            const sigs = [];
+            document.querySelectorAll('.draggable-signature').forEach(el => {
+                sigs.push({
+                    left: el.style.left,
+                    top: el.style.top,
+                    width: el.style.width,
+                    height: el.style.height,
+                    content: el.querySelector('.sig-content')?.innerHTML || ''
+                });
+            });
+            return sigs;
+        }
+
+        function restoreSignatures(sigs) {
+            document.querySelectorAll('.draggable-signature').forEach(el => el.remove());
+            if (!Array.isArray(sigs)) return;
+
+            const page = document.getElementById('document-page');
+            sigs.forEach(s => {
+                if (!s.content) return;
+                const el = document.createElement('div');
+                el.className = 'draggable-signature';
+                el.style.width = s.width || '220px';
+                el.style.height = s.height || '80px';
+                el.style.left = s.left || '60%';
+                el.style.top = s.top || '78%';
+                el.innerHTML = `<div class="sig-delete sig-ui-element" onclick="this.parentElement.remove(); triggerAutoSave();">✖</div><div class="sig-content">${s.content}</div><div class="sig-resize sig-ui-element">↘</div>`;
+                page.appendChild(el);
+                makeInteractive(el);
+            });
+        }
+
+        function getQuickFormData() {
+            return {
+                date: document.getElementById('input-date')?.value || '',
+                vehicle: document.getElementById('input-vehicle')?.value || '',
+                block: document.getElementById('input-block')?.value || '',
+                dealer: document.getElementById('input-dealer')?.value || '',
+                panchayat: document.getElementById('input-panchayat')?.value || ''
+            };
+        }
+
+        function triggerAutoSave() {
+            setSyncStatus('saving', 'Saving changes...');
+            clearTimeout(autoSaveTimer);
+            autoSaveTimer = setTimeout(() => {
+                saveCurrentDraft(false);
+            }, 1200);
+        }
+
+        async function saveCurrentDraft(isManual = false) {
+            const page = document.getElementById('document-page');
+            if (!page) return;
+
+            const title = extractLetterTitle();
+            const templateId = document.getElementById('template-select').value;
+            const contentHtml = page.innerHTML;
+            const signatures = serializeSignatures();
+            const formData = getQuickFormData();
+
+            // Local cache backup
+            const localPayload = { title, templateId, contentHtml, signatures, formData, updatedAt: new Date().toISOString() };
+            localStorage.setItem('dsd_local_cached_draft', JSON.stringify(localPayload));
+
+            if (!authToken) {
+                setSyncStatus('offline', 'Saved locally (Sign in to sync)');
+                return;
+            }
+
+            setSyncStatus('saving', 'Saving to Cloud...');
+
+            try {
+                let url = '/api/drafts';
+                let method = 'POST';
+                if (activeDraftId) {
+                    url = `/api/drafts/${activeDraftId}`;
+                    method = 'PUT';
+                }
+
+                const res = await fetch(url, {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({
+                        title,
+                        templateId,
+                        contentHtml,
+                        signatures,
+                        formData,
+                        isActive: 1
+                    })
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.draft?.id) {
+                        activeDraftId = data.draft.id;
+                        localStorage.setItem('dsd_active_draft_id', activeDraftId);
+                    }
+                    const now = new Date();
+                    const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    setSyncStatus('saved', `Saved (${timeStr})`);
+                    fetchDraftsCount();
+                } else {
+                    setSyncStatus('offline', 'Offline (Saved locally)');
+                }
+            } catch (err) {
+                console.warn('Cloud save network error:', err);
+                setSyncStatus('offline', 'Offline (Saved locally)');
+            }
+        }
+
+        // Before unload: keepalive immediate save
+        window.addEventListener('beforeunload', () => {
+            if (authToken && activeDraftId) {
+                const title = extractLetterTitle();
+                const templateId = document.getElementById('template-select').value;
+                const contentHtml = document.getElementById('document-page').innerHTML;
+                const signatures = serializeSignatures();
+                const formData = getQuickFormData();
+
+                fetch(`/api/drafts/${activeDraftId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({ title, templateId, contentHtml, signatures, formData, isActive: 1 }),
+                    keepalive: true
+                });
+            }
+        });
+
+        // Listen for typing and edits in document
+        document.getElementById('document-page').addEventListener('input', () => {
+            triggerAutoSave();
+        });
+
+        // ==========================================
+        // 🔄 SESSION RESUME & MULTI-DEVICE SYNC
+        // ==========================================
+        async function checkActiveDraft() {
+            if (!authToken) return;
+            try {
+                const res = await fetch('/api/drafts/active', {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.draft) {
+                        const draft = data.draft;
+                        loadDraftIntoEditor(draft, false);
+                        showResumeBanner(draft);
+                    }
+                }
+            } catch (e) {
+                console.warn('Check active draft failed:', e);
+            }
+        }
+
+        function checkLocalDraftFallback() {
+            const raw = localStorage.getItem('dsd_local_cached_draft');
+            if (raw) {
+                try {
+                    const draft = JSON.parse(raw);
+                    if (draft.contentHtml && draft.contentHtml.length > 50) {
+                        loadDraftIntoEditor(draft, false);
+                        showResumeBanner({ title: draft.title, updated_at: draft.updatedAt });
+                    }
+                } catch (e) {}
+            }
+        }
+
+        function showResumeBanner(draft) {
+            const banner = document.getElementById('resume-banner');
+            const titleEl = document.getElementById('resume-draft-title');
+            const timeEl = document.getElementById('resume-draft-time');
+            if (!banner) return;
+
+            titleEl.innerText = draft.title || 'Untitled Letter';
+            const date = new Date(draft.updated_at || Date.now());
+            timeEl.innerText = formatRelativeTime(date);
+            banner.style.display = 'flex';
+
+            // Auto dismiss after 10s
+            setTimeout(() => {
+                banner.style.display = 'none';
+            }, 10000);
+        }
+
+        function dismissResumeBanner() {
+            const banner = document.getElementById('resume-banner');
+            if (banner) banner.style.display = 'none';
+        }
+
+        function formatRelativeTime(date) {
+            const diff = Math.floor((Date.now() - date.getTime()) / 1000);
+            if (diff < 60) return 'अभी-अभी (Just now)';
+            if (diff < 3600) return `${Math.floor(diff / 60)}m पहले`;
+            if (diff < 86400) return `${Math.floor(diff / 3600)}h पहले`;
+            return date.toLocaleDateString('hi-IN', { day: 'numeric', month: 'short' });
+        }
+
+        function loadDraftIntoEditor(draft, autoDismissBanner = true) {
+            if (!draft) return;
+            const page = document.getElementById('document-page');
+            if (draft.content_html) {
+                page.innerHTML = draft.content_html;
+            } else if (draft.contentHtml) {
+                page.innerHTML = draft.contentHtml;
+            }
+
+            if (draft.template_id || draft.templateId) {
+                const tmpl = draft.template_id || draft.templateId;
+                const sel = document.getElementById('template-select');
+                if (sel) sel.value = tmpl;
+            }
+
+            // Restore signatures
+            restoreSignatures(draft.signatures || []);
+
+            // Restore quick fill inputs
+            const form = draft.formData || {};
+            if (form.date && document.getElementById('input-date')) document.getElementById('input-date').value = form.date;
+            if (form.vehicle && document.getElementById('input-vehicle')) document.getElementById('input-vehicle').value = form.vehicle;
+            if (form.block && document.getElementById('input-block')) document.getElementById('input-block').value = form.block;
+            if (form.dealer && document.getElementById('input-dealer')) document.getElementById('input-dealer').value = form.dealer;
+            if (form.panchayat && document.getElementById('input-panchayat')) document.getElementById('input-panchayat').value = form.panchayat;
+
+            // Re-bind click on signature-mark if present
+            const sigMark = page.querySelector('.signature-mark');
+            if (sigMark) sigMark.onclick = openSignatureModal;
+
+            // Re-bind interactive to any draggable signatures already in DOM
+            page.querySelectorAll('.draggable-signature').forEach(el => makeInteractive(el));
+
+            if (draft.id) {
+                activeDraftId = draft.id;
+                localStorage.setItem('dsd_active_draft_id', activeDraftId);
+            }
+
+            if (autoDismissBanner) dismissResumeBanner();
+            scalePage();
+            setSyncStatus('saved', 'Draft loaded');
+        }
+
+        function startNewLetter() {
+            if (confirm('Start a new letter? Your current draft is safely preserved in My Drafts.')) {
+                activeDraftId = null;
+                localStorage.removeItem('dsd_active_draft_id');
+                const sel = document.getElementById('template-select');
+                sel.value = 'default';
+                changeTemplate();
+                dismissResumeBanner();
+                saveCurrentDraft(true);
+            }
+        }
+
+        // ==========================================
+        // 📑 MY DRAFTS MANAGEMENT MODAL
+        // ==========================================
+        async function openDraftsModal() {
+            if (!authToken) {
+                openAuthModal('login');
+                return;
+            }
+            document.getElementById('drafts-modal').style.display = 'flex';
+            await loadDraftsList();
+        }
+
+        function closeDraftsModal() {
+            document.getElementById('drafts-modal').style.display = 'none';
+        }
+
+        async function fetchDraftsCount() {
+            if (!authToken) return;
+            try {
+                const res = await fetch('/api/drafts', {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    cachedDraftsList = data.drafts || [];
+                    updateDraftCountBadge(cachedDraftsList.length);
+                }
+            } catch (e) {}
+        }
+
+        function updateDraftCountBadge(count) {
+            const badge = document.getElementById('drafts-count-badge');
+            if (badge) badge.innerText = count;
+        }
+
+        async function loadDraftsList() {
+            const loading = document.getElementById('drafts-loading');
+            const container = document.getElementById('drafts-list-container');
+            loading.style.display = 'block';
+            container.innerHTML = '';
+
+            try {
+                const res = await fetch('/api/drafts', {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    cachedDraftsList = data.drafts || [];
+                    updateDraftCountBadge(cachedDraftsList.length);
+                    renderDraftsList(cachedDraftsList);
+                } else {
+                    container.innerHTML = `<p style="color: #dc2626; padding: 20px; text-align: center;">Failed to load drafts. Please try again.</p>`;
+                }
+            } catch (err) {
+                container.innerHTML = `<p style="color: #dc2626; padding: 20px; text-align: center;">Network error while loading drafts.</p>`;
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        function renderDraftsList(drafts) {
+            const container = document.getElementById('drafts-list-container');
+            if (!drafts || drafts.length === 0) {
+                container.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 30px; color: #64748b;">
+                        <div style="font-size: 36px; margin-bottom: 8px;">📭</div>
+                        <p style="font-weight: bold; margin-bottom: 4px;">No drafts saved yet</p>
+                        <p style="font-size: 13px; margin-top: 0;">Any edits you make will automatically show up here.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = drafts.map(d => {
+                const isActive = d.id === activeDraftId;
+                const timeStr = formatRelativeTime(new Date(d.updated_at));
+                const tmplName = getTemplateLabel(d.template_id);
+                return `
+                    <div class="draft-card ${isActive ? 'active-draft-card' : ''}">
+                        <div>
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                                <span class="draft-badge">${tmplName}</span>
+                                ${isActive ? '<span style="color: #1976d2; font-size: 11px; font-weight: bold;">● Active</span>' : ''}
+                            </div>
+                            <div class="draft-card-title" title="${escapeHtml(d.title)}">${escapeHtml(d.title)}</div>
+                            <div class="draft-card-time">🕒 Modified: ${timeStr}</div>
+                        </div>
+                        <div class="draft-card-actions">
+                            <button class="btn-draft-action btn-open" onclick="openDraftById('${d.id}')">
+                                📂 Open
+                            </button>
+                            <button class="btn-draft-action btn-delete" onclick="deleteDraftById('${d.id}')">
+                                🗑️ Delete
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterDraftsList() {
+            const q = (document.getElementById('draft-search-input').value || '').toLowerCase();
+            const filtered = cachedDraftsList.filter(d => (d.title || '').toLowerCase().includes(q));
+            renderDraftsList(filtered);
+        }
+
+        async function openDraftById(id) {
+            try {
+                const res = await fetch(`/api/drafts/${id}`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.draft) {
+                        loadDraftIntoEditor(data.draft, true);
+                        closeDraftsModal();
+                    }
+                }
+            } catch (err) {
+                alert('Failed to load draft: ' + err.message);
+            }
+        }
+
+        async function deleteDraftById(id) {
+            if (!confirm('Are you sure you want to delete this draft?')) return;
+            try {
+                const res = await fetch(`/api/drafts/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                if (res.ok) {
+                    if (activeDraftId === id) {
+                        activeDraftId = null;
+                        localStorage.removeItem('dsd_active_draft_id');
+                    }
+                    await loadDraftsList();
+                }
+            } catch (e) {
+                alert('Delete failed');
+            }
+        }
+
+        function getTemplateLabel(id) {
+            const map = {
+                'default': 'गाड़ि हटाना',
+                'blank_letterhead': 'ब्लैंक लेटरहेड',
+                'unload': 'अनलोड न होना',
+                'transfer': 'गाड़ी ट्रांसफर',
+                'new_vehicle': 'नया गाड़ी'
+            };
+            return map[id] || 'सामान्य पत्र';
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[m]);
         }
 
         // ==========================================
@@ -699,6 +1475,7 @@
                 el.style.backgroundColor = '#c8e6c9';
                 setTimeout(() => { el.style.backgroundColor = ''; }, 800);
             });
+            triggerAutoSave();
         }
 
         // ==========================================
@@ -712,6 +1489,7 @@
             document.getElementById('tab-ai-draft').style.display = 'none'; 
             document.getElementById('tab-ai-instruct').style.display = 'none'; 
             document.getElementById('tab-ai-enhance').style.display = 'none';
+            document.getElementById('tab-ai-format').style.display = 'none';
             document.querySelectorAll('#ai-modal .tab-btn').forEach(el => el.classList.remove('active'));
             document.getElementById('tab-' + tabId).style.display = 'block'; event.target.classList.add('active');
         }
@@ -735,7 +1513,11 @@
             document.getElementById('ai-loading').style.display = 'flex';
             document.getElementById('ai-loading-text').innerText = "Drafting letter...";
             const result = await callGemini("Write only the body paragraphs of a formal official Hindi application letter in HTML <p> tags. No header/footer.", input);
-            if (result) { document.getElementById('letter-body').innerHTML = result; closeAIModal(); }
+            if (result) { 
+                document.getElementById('letter-body').innerHTML = result; 
+                closeAIModal(); 
+                triggerAutoSave();
+            }
             else { alert("AI request failed."); document.getElementById('ai-loading').style.display = 'none'; }
         }
 
@@ -744,7 +1526,11 @@
             document.getElementById('ai-loading').style.display = 'flex';
             document.getElementById('ai-loading-text').innerText = "Enhancing text...";
             const result = await callGemini("Fix grammar and improve the professional Hindi tone of this letter body. Return only HTML <p> tags with the new text. Keep dynamic variables intact if possible.", body);
-            if (result) { document.getElementById('letter-body').innerHTML = result; closeAIModal(); }
+            if (result) { 
+                document.getElementById('letter-body').innerHTML = result; 
+                closeAIModal(); 
+                triggerAutoSave();
+            }
             else { alert("AI request failed."); document.getElementById('ai-loading').style.display = 'none'; }
         }
 
@@ -761,6 +1547,7 @@
                 let cleanedResult = result.replace(/```html/g, '').replace(/```/g, '').trim();
                 document.getElementById('letter-body').innerHTML = cleanedResult; 
                 closeAIModal(); 
+                triggerAutoSave();
             }
             else { alert("AI request failed."); document.getElementById('ai-loading').style.display = 'none'; }
         }
@@ -785,6 +1572,7 @@ Return ONLY the raw HTML snippet without markdown blocks.`;
                 bodyEl.innerHTML = cleaned;
                 flashSuccess(bodyEl);
                 closeAIModal();
+                triggerAutoSave();
             } else {
                 alert("AI formatting failed. Please try again.");
                 document.getElementById('ai-loading').style.display = 'none';
@@ -943,6 +1731,7 @@ Return ONLY the raw HTML snippet without markdown blocks.`;
             bodyEl.innerHTML = formattedHtml || `<p>${rawText}</p>`;
             flashSuccess(bodyEl);
             closeFormatModal();
+            triggerAutoSave();
         }
 
         function applyPresetFormat(presetKey) {
@@ -995,6 +1784,7 @@ Return ONLY the raw HTML snippet without markdown blocks.`;
             bodyEl.innerHTML = content;
             flashSuccess(bodyEl);
             closeFormatModal();
+            triggerAutoSave();
         }
 
         function insertSectionBlock(type) {
@@ -1034,6 +1824,7 @@ Return ONLY the raw HTML snippet without markdown blocks.`;
 
             flashSuccess(bodyEl);
             closeFormatModal();
+            triggerAutoSave();
         }
 
         function cleanWhitespaceAndPunctuation() {
@@ -1049,6 +1840,7 @@ Return ONLY the raw HTML snippet without markdown blocks.`;
             bodyEl.innerHTML = html;
             flashSuccess(bodyEl);
             closeFormatModal();
+            triggerAutoSave();
         }
 
         // ==========================================
@@ -1061,7 +1853,6 @@ Return ONLY the raw HTML snippet without markdown blocks.`;
             document.body.classList.add('exporting'); 
             window.getSelection().removeAllRanges();
             
-            // Important: Remove height constraint for PDF generation so it doesn't get cut off
             document.querySelector('.page-wrapper').style.height = 'auto';
 
             setTimeout(() => {
@@ -1076,9 +1867,9 @@ Return ONLY the raw HTML snippet without markdown blocks.`;
                     btn.innerHTML = originalText; 
                     btn.style.opacity = '1'; 
                     btn.style.pointerEvents = 'auto'; 
-                    scalePage(); // Restore mobile scaling
+                    scalePage();
                 });
-            }, 150); // slight delay to allow CSS reflow
+            }, 150);
         }
 
         let currentTab = 'draw', canvas, ctx, isDrawing = false, canvasInitialized = false;
@@ -1169,9 +1960,10 @@ Return ONLY the raw HTML snippet without markdown blocks.`;
                 s.style.height = '80px';
                 s.style.left = '60%';
                 s.style.top = '78%';
-                s.innerHTML = `<div class="sig-delete sig-ui-element" onclick="this.parentElement.remove()">✖</div><div class="sig-content">${content}</div><div class="sig-resize sig-ui-element">↘</div>`;
+                s.innerHTML = `<div class="sig-delete sig-ui-element" onclick="this.parentElement.remove(); triggerAutoSave();">✖</div><div class="sig-content">${content}</div><div class="sig-resize sig-ui-element">↘</div>`;
                 document.getElementById('document-page').appendChild(s);
                 makeInteractive(s);
+                triggerAutoSave();
             }
             closeSignatureModal();
         }
@@ -1182,7 +1974,9 @@ Return ONLY the raw HTML snippet without markdown blocks.`;
             const getEvent = e => e.type.includes('touch') ? e.touches[0] : e;
 
             el.addEventListener('mousedown', e => startDrag(e)); el.addEventListener('touchstart', e => startDrag(e), {passive: false});
-            resizer.addEventListener('mousedown', e => startResize(e)); resizer.addEventListener('touchstart', e => startResize(e), {passive: false});
+            if (resizer) {
+                resizer.addEventListener('mousedown', e => startResize(e)); resizer.addEventListener('touchstart', e => startResize(e), {passive: false});
+            }
 
             function startDrag(e) {
                 if (e.target.classList.contains('sig-resize') || e.target.classList.contains('sig-delete')) return;
@@ -1191,7 +1985,13 @@ Return ONLY the raw HTML snippet without markdown blocks.`;
                 document.addEventListener('mouseup', stopDrag); document.addEventListener('touchend', stopDrag);
             }
             function drag(e) { if (!isDragging) return; e.preventDefault(); el.style.left = `${initX + (getEvent(e).clientX - startX)}px`; el.style.top = `${initY + (getEvent(e).clientY - startY)}px`; }
-            function stopDrag() { isDragging = false; document.removeEventListener('mousemove', drag); document.removeEventListener('touchmove', drag); document.removeEventListener('mouseup', stopDrag); document.removeEventListener('touchend', stopDrag); }
+            function stopDrag() { 
+                if (isDragging) {
+                    isDragging = false; 
+                    document.removeEventListener('mousemove', drag); document.removeEventListener('touchmove', drag); document.removeEventListener('mouseup', stopDrag); document.removeEventListener('touchend', stopDrag); 
+                    triggerAutoSave();
+                }
+            }
 
             function startResize(e) {
                 e.stopPropagation(); e.preventDefault(); isResizing = true; startX = getEvent(e).clientX; startY = getEvent(e).clientY; initW = el.offsetWidth; initH = el.offsetHeight;
@@ -1199,25 +1999,22 @@ Return ONLY the raw HTML snippet without markdown blocks.`;
                 document.addEventListener('mouseup', stopResize); document.addEventListener('touchend', stopResize);
             }
             function resize(e) { if (!isResizing) return; e.preventDefault(); el.style.width = `${initW + (getEvent(e).clientX - startX)}px`; el.style.height = `${initH + (getEvent(e).clientY - startY)}px`; }
-            function stopResize() { isResizing = false; document.removeEventListener('mousemove', resize); document.removeEventListener('touchmove', resize); document.removeEventListener('mouseup', stopResize); document.removeEventListener('touchend', stopResize); }
+            function stopResize() { 
+                if (isResizing) {
+                    isResizing = false; 
+                    document.removeEventListener('mousemove', resize); document.removeEventListener('touchmove', resize); document.removeEventListener('mouseup', stopResize); document.removeEventListener('touchend', stopResize); 
+                    triggerAutoSave();
+                }
+            }
         }
 
         // ==========================================
-        // 🚀 PWA SERVICE WORKER REGISTRATION
+        // 🚀 INITIALIZATION & EVENT LISTENERS
         // ==========================================
-        if ('serviceWorker' in navigator) {
-            const swCode = `
-                const CACHE_NAME = 'letter-studio-v1';
-                self.addEventListener('install', e => { self.skipWaiting(); });
-                self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });
-                self.addEventListener('fetch', e => {
-                    e.respondWith(fetch(e.request).catch(() => new Response('ऑफ़लाइन मोड में आपका स्वागत है।')));
-                });
-            `;
-            const blob = new Blob([swCode], { type: 'application/javascript' });
-            const swUrl = URL.createObjectURL(blob);
-            navigator.serviceWorker.register(swUrl).catch(err => console.log('PWA SW Failed:', err));
-        }
+        window.addEventListener('DOMContentLoaded', () => {
+            initAuth();
+            scalePage();
+        });
 
         // ==========================================
         // 🔒 GLOBAL SCOPE BINDINGS
@@ -1249,6 +2046,21 @@ Return ONLY the raw HTML snippet without markdown blocks.`;
         window.selectFixedSign = selectFixedSign;
         window.selectCustomSign = selectCustomSign;
         window.insertSignature = insertSignature;
+
+        // Auth & Drafts exports
+        window.lockApp = lockApp;
+        window.unlockApp = unlockApp;
+        window.handleLogin = handleLogin;
+        window.handleLogout = handleLogout;
+        window.toggleUserDropdown = toggleUserDropdown;
+        window.openDraftsModal = openDraftsModal;
+        window.closeDraftsModal = closeDraftsModal;
+        window.startNewLetter = startNewLetter;
+        window.dismissResumeBanner = dismissResumeBanner;
+        window.saveCurrentDraft = saveCurrentDraft;
+        window.openDraftById = openDraftById;
+        window.deleteDraftById = deleteDraftById;
+        window.filterDraftsList = filterDraftsList;
     </script>
 </body>
 </html>
