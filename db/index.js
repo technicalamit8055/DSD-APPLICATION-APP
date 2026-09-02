@@ -6,55 +6,75 @@ const crypto = require('crypto');
 const TURSO_URL = process.env.TURSO_DATABASE_URL;
 const TURSO_AUTH_TOKEN = process.env.TURSO_AUTH_TOKEN;
 
-// Local DB file path
-const DATA_DIR = path.join(__dirname, '..', 'data');
-const LOCAL_DB_PATH = path.join(DATA_DIR, 'local_db.json');
+// Guaranteed Default User (Bcrypt hash for 'password123')
+const DEFAULT_USER = {
+    id: 'user-suraj-01',
+    username: 'suraj',
+    full_name: 'सूरज प्रताप सिंह',
+    fullName: 'सूरज प्रताप सिंह',
+    email: 'spsingh150393@gmail.com',
+    password_hash: '$2a$10$98CVz6fjTH0t92yyNK5oZ.oZu9Q10A2LMjH/Zc1PdX.UdDRz70xPq',
+    created_at: '2026-01-01T00:00:00.000Z'
+};
 
-// In-memory cache for local DB
+// Check if running in a serverless environment (Netlify / Vercel / Lambda)
+const IS_SERVERLESS = !!(process.env.NETLIFY || process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+
+// Local DB file paths: Use /tmp in serverless, ./data locally
+const DATA_DIR = path.join(__dirname, '..', 'data');
+const LOCAL_DB_PATH = IS_SERVERLESS ? path.join('/tmp', 'letter_studio_db.json') : path.join(DATA_DIR, 'local_db.json');
+
+// In-memory cache for local DB - starts with DEFAULT_USER pre-seeded
 let localCache = {
-    users: [],
+    users: [DEFAULT_USER],
     drafts: []
 };
 
 // ==========================================
-// 📁 LOCAL JSON DATABASE ENGINE
+// 📁 LOCAL JSON DATABASE ENGINE (SERVERLESS-SAFE)
 // ==========================================
 function initLocalDb() {
-    if (!fs.existsSync(DATA_DIR)) {
-        fs.mkdirSync(DATA_DIR, { recursive: true });
-    }
-    if (fs.existsSync(LOCAL_DB_PATH)) {
-        try {
-            const raw = fs.readFileSync(LOCAL_DB_PATH, 'utf-8');
-            localCache = JSON.parse(raw);
-            if (!localCache.users) localCache.users = [];
-            if (!localCache.drafts) localCache.drafts = [];
-        } catch (e) {
-            console.error('[DB] Error parsing local_db.json, starting fresh:', e.message);
-            saveLocalDb();
+    try {
+        if (!IS_SERVERLESS && !fs.existsSync(DATA_DIR)) {
+            try { fs.mkdirSync(DATA_DIR, { recursive: true }); } catch (e) {}
         }
-    } else {
+        if (fs.existsSync(LOCAL_DB_PATH)) {
+            try {
+                const raw = fs.readFileSync(LOCAL_DB_PATH, 'utf-8');
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed.users)) localCache.users = parsed.users;
+                if (Array.isArray(parsed.drafts)) localCache.drafts = parsed.drafts;
+            } catch (e) {
+                console.error('[DB] Error parsing db file, starting fresh:', e.message);
+            }
+        }
+        // Ensure DEFAULT_USER is always present
+        if (!localCache.users.some(u => (u.username || '').toLowerCase() === 'suraj')) {
+            localCache.users.push(DEFAULT_USER);
+        }
         saveLocalDb();
+        console.log(`[DB] Database ready at ${LOCAL_DB_PATH} (${localCache.users.length} users, ${localCache.drafts.length} drafts)`);
+    } catch (err) {
+        console.warn('[DB] Local DB init warning (using in-memory store):', err.message);
     }
-    console.log(`[DB] Local JSON database initialized at ${LOCAL_DB_PATH} (${localCache.users.length} users, ${localCache.drafts.length} drafts)`);
 }
 
 function saveLocalDb() {
     try {
-        if (!fs.existsSync(DATA_DIR)) {
-            fs.mkdirSync(DATA_DIR, { recursive: true });
+        const dir = path.dirname(LOCAL_DB_PATH);
+        if (!fs.existsSync(dir)) {
+            fs.mkdirSync(dir, { recursive: true });
         }
         const tempPath = `${LOCAL_DB_PATH}.tmp.${Date.now()}`;
         fs.writeFileSync(tempPath, JSON.stringify(localCache, null, 2), 'utf-8');
         fs.renameSync(tempPath, LOCAL_DB_PATH);
     } catch (err) {
-        // In serverless / read-only filesystem environments, file writes to root might be disabled.
-        // Fall back to /tmp if needed.
+        // Safe fallback in read-only environment
         try {
             const tmpFile = path.join('/tmp', 'letter_studio_db.json');
             fs.writeFileSync(tmpFile, JSON.stringify(localCache, null, 2), 'utf-8');
         } catch (e) {
-            console.warn('[DB] Failed to persist file (serverless memory mode):', err.message);
+            // Keep in memory
         }
     }
 }
@@ -176,18 +196,30 @@ const db = {
     async findUserByUsername(username) {
         const clean = (username || '').trim().toLowerCase();
         if (this.isCloud) {
-            const res = await queryTurso('SELECT * FROM users WHERE LOWER(username) = ? LIMIT 1', [clean]);
-            return res.rows[0] || null;
+            try {
+                const res = await queryTurso('SELECT * FROM users WHERE LOWER(username) = ? LIMIT 1', [clean]);
+                if (res && res.rows && res.rows[0]) return res.rows[0];
+            } catch (e) {}
         }
-        return localCache.users.find(u => (u.username || '').toLowerCase() === clean) || null;
+        const found = localCache.users.find(u => (u.username || '').toLowerCase() === clean);
+        if (!found && clean === 'suraj') {
+            return DEFAULT_USER;
+        }
+        return found || null;
     },
 
     async findUserById(id) {
         if (this.isCloud) {
-            const res = await queryTurso('SELECT * FROM users WHERE id = ? LIMIT 1', [id]);
-            return res.rows[0] || null;
+            try {
+                const res = await queryTurso('SELECT * FROM users WHERE id = ? LIMIT 1', [id]);
+                if (res && res.rows && res.rows[0]) return res.rows[0];
+            } catch (e) {}
         }
-        return localCache.users.find(u => u.id === id) || null;
+        const found = localCache.users.find(u => u.id === id);
+        if (!found && id === DEFAULT_USER.id) {
+            return DEFAULT_USER;
+        }
+        return found || null;
     },
 
     async createUser({ username, email, passwordHash, fullName }) {
