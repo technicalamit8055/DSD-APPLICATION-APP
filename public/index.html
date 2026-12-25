@@ -454,15 +454,15 @@
             <p style="color: #666; margin-bottom: 15px; font-size: 13px;">Fill this form to automatically update the document.</p>
             
             <div style="display: flex; flex-direction: column; gap: 12px;">
-                <div>
+                <div id="date-group">
                     <label style="font-weight: bold; display: block; margin-bottom: 4px; font-size: 14px;">Date (दिनांक)</label>
                     <input type="date" id="input-date" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px;">
                 </div>
-                <div>
+                <div id="vehicle-group">
                     <label style="font-weight: bold; display: block; margin-bottom: 4px; font-size: 14px;">Vehicle Number (गाड़ी संख्या)</label>
                     <input type="text" id="input-vehicle" placeholder="e.g. BR 3G 4365" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px;">
                 </div>
-                <div>
+                <div id="block-group">
                     <label style="font-weight: bold; display: block; margin-bottom: 4px; font-size: 14px;">Block / Warehouse (प्रखण्ड / गोदाम)</label>
                     <input type="text" id="input-block" list="block-options" placeholder="e.g. अगियाओं, गड़हनी, बिहिया" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px;">
                     <datalist id="block-options">
@@ -471,15 +471,15 @@
                         <option value="बिहिया">
                     </datalist>
                 </div>
-                <div>
+                <div id="dealer-group">
                     <label style="font-weight: bold; display: block; margin-bottom: 4px; font-size: 14px;">Dealer Name (डीलर का नाम)</label>
                     <input type="text" id="input-dealer" placeholder="e.g. राजदेव राम" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px;">
                 </div>
-                <div>
+                <div id="panchayat-group">
                     <label style="font-weight: bold; display: block; margin-bottom: 4px; font-size: 14px;">Panchayat Name (पंचायत का नाम)</label>
                     <input type="text" id="input-panchayat" placeholder="e.g. करवासिन" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px;">
                 </div>
-                <div>
+                <div id="village-group">
                     <label style="font-weight: bold; display: block; margin-bottom: 4px; font-size: 14px;">Village Name (ग्राम का नाम)</label>
                     <input type="text" id="input-village" placeholder="e.g. गौदाढ़" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px;">
                 </div>
@@ -1559,37 +1559,28 @@
         // 📝 QUICK FILL DETAILS LOGIC
         // ==========================================
         function openDetailsModal() {
-            const vehicleEl = document.querySelector('.dynamic-vehicle');
-            if (vehicleEl) document.getElementById('input-vehicle').value = vehicleEl.innerText.trim();
-            else document.getElementById('input-vehicle').value = '';
+            const page = document.getElementById('document-page') || document;
 
-            const blockEl = document.querySelector('.dynamic-block');
-            if (blockEl) document.getElementById('input-block').value = blockEl.innerText.trim();
-            else document.getElementById('input-block').value = '';
+            const toggleField = (groupId, inputId, selector) => {
+                const group = document.getElementById(groupId);
+                const input = document.getElementById(inputId);
+                const el = page.querySelector(selector);
+                if (el) {
+                    if (group) group.style.display = 'block';
+                    if (input && input.type !== 'date') input.value = el.innerText.trim();
+                } else {
+                    if (group) group.style.display = 'none';
+                    if (input) input.value = '';
+                }
+            };
 
-            const dealerEl = document.querySelector('.dynamic-dealer');
-            if (dealerEl) document.getElementById('input-dealer').value = dealerEl.innerText.trim();
-            else document.getElementById('input-dealer').value = '';
-
-            const panchayatEl = document.querySelector('.dynamic-panchayat');
-            if (panchayatEl) document.getElementById('input-panchayat').value = panchayatEl.innerText.trim();
-            else document.getElementById('input-panchayat').value = '';
-
-            const villageEl = document.querySelector('.dynamic-village');
-            if (villageEl) document.getElementById('input-village').value = villageEl.innerText.trim();
-            else document.getElementById('input-village').value = '';
-
-            const selectedTemplate = document.getElementById('template-select')?.value;
-            const breakdownGroup = document.getElementById('breakdown-location-group');
-            const breakdownInput = document.getElementById('input-breakdown-location');
-            if (selectedTemplate === 'vehicle_breakdown') {
-                if (breakdownGroup) breakdownGroup.style.display = 'block';
-                const breakdownEl = document.querySelector('.dynamic-breakdown-location');
-                if (breakdownInput) breakdownInput.value = breakdownEl ? breakdownEl.innerText.trim() : '';
-            } else {
-                if (breakdownGroup) breakdownGroup.style.display = 'none';
-                if (breakdownInput) breakdownInput.value = '';
-            }
+            toggleField('date-group', 'input-date', '#dynamic-date');
+            toggleField('vehicle-group', 'input-vehicle', '.dynamic-vehicle');
+            toggleField('block-group', 'input-block', '.dynamic-block');
+            toggleField('dealer-group', 'input-dealer', '.dynamic-dealer');
+            toggleField('panchayat-group', 'input-panchayat', '.dynamic-panchayat');
+            toggleField('village-group', 'input-village', '.dynamic-village');
+            toggleField('breakdown-location-group', 'input-breakdown-location', '.dynamic-breakdown-location');
 
             document.getElementById('details-modal').style.display = 'flex';
         }
