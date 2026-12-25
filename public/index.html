@@ -1381,6 +1381,9 @@
                 }
             });
 
+            // Ensure second vehicle number span exists in legacy saved vehicle_transship drafts
+            ensureTransshipVehicle2Spans(page);
+
             // Re-bind click on signature-mark if present
             const sigMark = page.querySelector('.signature-mark');
             if (sigMark) sigMark.onclick = openSignatureModal;
@@ -1576,8 +1579,23 @@
         // ==========================================
         // 📝 QUICK FILL DETAILS LOGIC
         // ==========================================
+        function ensureTransshipVehicle2Spans(page) {
+            if (!page || page.querySelector('.dynamic-vehicle-2')) return;
+            const isTransship = document.getElementById('template-select')?.value === 'vehicle_transship'
+                || (page.innerText || '').includes('पर पलटी कर');
+            if (!isTransship) return;
+            page.querySelectorAll('.subject p, #letter-body p').forEach(p => {
+                if (p.querySelector('.dynamic-vehicle-2')) return;
+                p.innerHTML = p.innerHTML.replace(
+                    /(खाद्या(?:न|न्न)\s+)([^<]+?)(\s+पर\s+पलटी\s+कर)/g,
+                    '$1<span class="dynamic-vehicle-2 dynamic-field">$2</span>$3'
+                );
+            });
+        }
+
         function openDetailsModal() {
             const page = document.getElementById('document-page') || document;
+            ensureTransshipVehicle2Spans(page);
 
             const toggleField = (groupId, inputId, selector, excludeHeader = false) => {
                 const group = document.getElementById(groupId);
