@@ -459,8 +459,12 @@
                     <input type="date" id="input-date" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px;">
                 </div>
                 <div id="vehicle-group">
-                    <label style="font-weight: bold; display: block; margin-bottom: 4px; font-size: 14px;">Vehicle Number (गाड़ी संख्या)</label>
+                    <label id="vehicle-label" style="font-weight: bold; display: block; margin-bottom: 4px; font-size: 14px;">Vehicle Number (गाड़ी संख्या)</label>
                     <input type="text" id="input-vehicle" placeholder="e.g. BR 3G 4365" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px;">
+                </div>
+                <div id="vehicle-2-group" style="display: none;">
+                    <label style="font-weight: bold; display: block; margin-bottom: 4px; font-size: 14px;">Vehicle Number 2 (दूसरी गाड़ी संख्या)</label>
+                    <input type="text" id="input-vehicle-2" placeholder="e.g. BR03GA-5051" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px;">
                 </div>
                 <div id="block-group">
                     <label style="font-weight: bold; display: block; margin-bottom: 4px; font-size: 14px;">Block / Warehouse (प्रखण्ड / गोदाम)</label>
@@ -874,10 +878,10 @@
                 </div>
             </div>
             <div class="subject" contenteditable="true" spellcheck="false">
-                <p>विषय - <span class="dynamic-vehicle dynamic-field">BR03GA-5050</span> का खाद्यान BR03GA-5051 पर पलटी कर डीलर के यहाँ भेजने की जानकारी देने तथा आदेश लेने के संबंध में |</p>
+                <p>विषय - <span class="dynamic-vehicle dynamic-field">BR03GA-5050</span> का खाद्यान <span class="dynamic-vehicle-2 dynamic-field">BR03GA-5051</span> पर पलटी कर डीलर के यहाँ भेजने की जानकारी देने तथा आदेश लेने के संबंध में |</p>
             </div>
             <div class="body-text" id="letter-body" contenteditable="true" spellcheck="false">
-                <p>महाशय - निवेदन पूर्वक कहना है कि आज <span class="dynamic-block dynamic-field">अगियाओं</span> गोदाम से <span class="dynamic-dealer dynamic-field">लक्ष्मण सिंह</span> डीलर जो <span class="dynamic-panchayat dynamic-field">नारायणपुर</span> पंचायत तथा <span class="dynamic-village dynamic-field">नारायणपुर</span> ग्राम के हैं जिनका खाद्यान <span class="dynamic-vehicle dynamic-field">BR03GA-5050</span> से भेजा गया है जो रास्ते मे नारायणपुर मे पेट्रोल पंप के पास खराब हो गई है जो बनने लायक नहीं है जिस कारण उस गाड़ी का खाद्यान BR03GA-5051 पर पलटी कर डीलर के गोदाम पर जाएगी |</p>
+                <p>महाशय - निवेदन पूर्वक कहना है कि आज <span class="dynamic-block dynamic-field">अगियाओं</span> गोदाम से <span class="dynamic-dealer dynamic-field">लक्ष्मण सिंह</span> डीलर जो <span class="dynamic-panchayat dynamic-field">नारायणपुर</span> पंचायत तथा <span class="dynamic-village dynamic-field">नारायणपुर</span> ग्राम के हैं जिनका खाद्यान <span class="dynamic-vehicle dynamic-field">BR03GA-5050</span> से भेजा गया है जो रास्ते मे नारायणपुर मे पेट्रोल पंप के पास खराब हो गई है जो बनने लायक नहीं है जिस कारण उस गाड़ी का खाद्यान <span class="dynamic-vehicle-2 dynamic-field">BR03GA-5051</span> पर पलटी कर डीलर के गोदाम पर जाएगी |</p>
                 <p style="margin-top: 15px;">अतः श्रीमान से अनुरोध है कि उक्त विषय पर आवश्यक जांच कर उचित आदेश देने की कृपा करें जिसके लिए मैं सदा आभारी रहूँगा |</p>
             </div>
             <div class="signature-section">
@@ -1164,6 +1168,7 @@
             return {
                 date: document.getElementById('input-date')?.value || '',
                 vehicle: document.getElementById('input-vehicle')?.value || '',
+                vehicle2: document.getElementById('input-vehicle-2')?.value || '',
                 block: document.getElementById('input-block')?.value || '',
                 dealer: document.getElementById('input-dealer')?.value || '',
                 panchayat: document.getElementById('input-panchayat')?.value || '',
@@ -1357,6 +1362,7 @@
             const form = draft.formData || {};
             if (form.date && document.getElementById('input-date')) document.getElementById('input-date').value = form.date;
             if (form.vehicle && document.getElementById('input-vehicle')) document.getElementById('input-vehicle').value = form.vehicle;
+            if (form.vehicle2 && document.getElementById('input-vehicle-2')) document.getElementById('input-vehicle-2').value = form.vehicle2;
             if (form.block && document.getElementById('input-block')) document.getElementById('input-block').value = form.block;
             if (form.dealer && document.getElementById('input-dealer')) document.getElementById('input-dealer').value = form.dealer;
             if (form.panchayat && document.getElementById('input-panchayat')) document.getElementById('input-panchayat').value = form.panchayat;
@@ -1583,6 +1589,13 @@
 
             toggleField('date-group', 'input-date', '#dynamic-date');
             toggleField('vehicle-group', 'input-vehicle', '.dynamic-vehicle');
+            toggleField('vehicle-2-group', 'input-vehicle-2', '.dynamic-vehicle-2');
+            const vehicleLabel = document.getElementById('vehicle-label');
+            if (vehicleLabel) {
+                vehicleLabel.innerText = page.querySelector('.dynamic-vehicle-2')
+                    ? 'Vehicle Number 1 (पहली गाड़ी संख्या)'
+                    : 'Vehicle Number (गाड़ी संख्या)';
+            }
             toggleField('block-group', 'input-block', '.dynamic-block', true);
             toggleField('dealer-group', 'input-dealer', '.dynamic-dealer');
             toggleField('panchayat-group', 'input-panchayat', '.dynamic-panchayat');
@@ -1596,6 +1609,7 @@
         function applyDetails() {
             const dateVal = document.getElementById('input-date').value;
             const vehicleVal = document.getElementById('input-vehicle').value;
+            const vehicle2Val = document.getElementById('input-vehicle-2')?.value || '';
             const blockVal = document.getElementById('input-block').value;
             const dealerVal = document.getElementById('input-dealer').value;
             const panchayatVal = document.getElementById('input-panchayat').value;
@@ -1610,6 +1624,10 @@
 
             if (vehicleVal.trim() !== '') {
                 document.querySelectorAll('.dynamic-vehicle').forEach(el => el.innerText = vehicleVal.trim());
+            }
+
+            if (vehicle2Val.trim() !== '') {
+                document.querySelectorAll('.dynamic-vehicle-2').forEach(el => el.innerText = vehicle2Val.trim());
             }
 
             if (blockVal.trim() !== '') {
