@@ -477,6 +477,10 @@
                     <label style="font-weight: bold; display: block; margin-bottom: 4px; font-size: 14px;">Panchayat Name (पंचायत का नाम)</label>
                     <input type="text" id="input-panchayat" placeholder="e.g. करवासिन" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px;">
                 </div>
+                <div>
+                    <label style="font-weight: bold; display: block; margin-bottom: 4px; font-size: 14px;">Village Name (ग्राम का नाम)</label>
+                    <input type="text" id="input-village" placeholder="e.g. गौदाढ़" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px;">
+                </div>
             </div>
 
             <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
@@ -826,7 +830,7 @@
                 <p>विषय - मार्ग परिवर्तन के लिए आदेश लेने के संबंध मे |</p>
             </div>
             <div class="body-text" id="letter-body" contenteditable="true" spellcheck="false">
-                <p>महाशय - निवेदन पूर्वक कहना है कि आज दिनांक 12/08/2026 को <span class="dynamic-dealer dynamic-field">प्रयाग भठ</span> जो <span class="dynamic-panchayat dynamic-field">उदयनगर</span> पंचायत ग्राम गौदाढ़ के डीलर हैं, जिनका खाद्यान आज भेजना है, जो दूसरे रास्ते से जाएगा कारण कि उदयनगर नदी पर बना पुल टूट गया है | उसी गाँव में एक और रास्ता जाता है, उसी रास्ते से जाएगा |</p>
+                <p>महाशय - निवेदन पूर्वक कहना है कि आज दिनांक 12/08/2026 को <span class="dynamic-dealer dynamic-field">प्रयाग भठ</span> जो <span class="dynamic-panchayat dynamic-field">उदयनगर</span> पंचायत ग्राम <span class="dynamic-village dynamic-field">गौदाढ़</span> के डीलर हैं, जिनका खाद्यान आज भेजना है, जो दूसरे रास्ते से जाएगा कारण कि उदयनगर नदी पर बना पुल टूट गया है | उसी गाँव में एक और रास्ता जाता है, उसी रास्ते से जाएगा |</p>
                 <p style="margin-top: 15px;">अतः श्रीमान से नम्र निवेदन है कि मुझे दूसरे रास्ते से जाने का आदेश देने की कृपा करें जिससे डीलर का उठाव हो सके |</p>
             </div>
             <div class="signature-section">
@@ -1075,7 +1079,8 @@
                 vehicle: document.getElementById('input-vehicle')?.value || '',
                 block: document.getElementById('input-block')?.value || '',
                 dealer: document.getElementById('input-dealer')?.value || '',
-                panchayat: document.getElementById('input-panchayat')?.value || ''
+                panchayat: document.getElementById('input-panchayat')?.value || '',
+                village: document.getElementById('input-village')?.value || ''
             };
         }
 
@@ -1267,6 +1272,7 @@
             if (form.block && document.getElementById('input-block')) document.getElementById('input-block').value = form.block;
             if (form.dealer && document.getElementById('input-dealer')) document.getElementById('input-dealer').value = form.dealer;
             if (form.panchayat && document.getElementById('input-panchayat')) document.getElementById('input-panchayat').value = form.panchayat;
+            if (form.village && document.getElementById('input-village')) document.getElementById('input-village').value = form.village;
 
             // Re-bind click on signature-mark if present
             const sigMark = page.querySelector('.signature-mark');
@@ -1478,6 +1484,10 @@
             if (panchayatEl) document.getElementById('input-panchayat').value = panchayatEl.innerText.trim();
             else document.getElementById('input-panchayat').value = '';
 
+            const villageEl = document.querySelector('.dynamic-village');
+            if (villageEl) document.getElementById('input-village').value = villageEl.innerText.trim();
+            else document.getElementById('input-village').value = '';
+
             document.getElementById('details-modal').style.display = 'flex';
         }
         function closeDetailsModal() { document.getElementById('details-modal').style.display = 'none'; }
@@ -1488,6 +1498,7 @@
             const blockVal = document.getElementById('input-block').value;
             const dealerVal = document.getElementById('input-dealer').value;
             const panchayatVal = document.getElementById('input-panchayat').value;
+            const villageVal = document.getElementById('input-village').value;
 
             if (dateVal) {
                 const parts = dateVal.split('-');
@@ -1509,6 +1520,10 @@
 
             if (panchayatVal.trim() !== '') {
                 document.querySelectorAll('.dynamic-panchayat').forEach(el => el.innerText = panchayatVal.trim());
+            }
+
+            if (villageVal.trim() !== '') {
+                document.querySelectorAll('.dynamic-village').forEach(el => el.innerText = villageVal.trim());
             }
 
             closeDetailsModal();
