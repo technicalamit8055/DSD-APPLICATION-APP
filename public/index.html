@@ -67,14 +67,6 @@
         .toolbar-actions button:hover { transform: translateY(-1px); box-shadow: 0 4px 8px rgba(0,0,0,0.18); }
         .toolbar-actions select { border: 1px solid #cbd5e1; background: white; color: #333; }
 
-        /* Cloud Sync Status Badge */
-        .sync-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer; transition: all 0.3s; }
-        .sync-saved { background: #e8f5e9; color: #2e7d32; border: 1px solid #c8e6c9; }
-        .sync-saving { background: #e3f2fd; color: #1565c0; border: 1px solid #bbdefb; animation: pulse 1.2s infinite; }
-        .sync-offline { background: #fff3e0; color: #ef6c00; border: 1px solid #ffe0b2; }
-        .sync-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; background-color: currentColor; }
-        @keyframes pulse { 0% { opacity: 0.6; } 50% { opacity: 1; } 100% { opacity: 0.6; } }
-
         /* User Profile Pill */
         .user-pill-container { position: relative; }
         .user-pill { display: inline-flex; align-items: center; gap: 8px; background: #f1f5f9; border: 1px solid #cbd5e1; padding: 5px 12px; border-radius: 20px; font-size: 13px; font-weight: bold; color: #334155; cursor: pointer; transition: background 0.2s; }
@@ -86,28 +78,6 @@
         .dropdown-item:hover { background: #f8fafc; color: #0f172a; }
         .dropdown-item.text-danger { color: #dc2626; }
         .dropdown-item.text-danger:hover { background: #fee2e2; }
-
-        /* Active Session Resume Banner */
-        .resume-banner { width: 95%; max-width: 1200px; background: #e0f2fe; border: 1px solid #bae6fd; border-radius: 8px; padding: 10px 16px; margin-bottom: 12px; display: none; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; color: #0369a1; box-sizing: border-box; animation: slideDown 0.3s ease-out; }
-        @keyframes slideDown { from { transform: translateY(-8px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-        .banner-btn { padding: 5px 12px; font-size: 12px; border-radius: 4px; font-weight: bold; cursor: pointer; border: none; }
-        .banner-btn-primary { background: #0284c7; color: white; }
-        .banner-btn-secondary { background: white; border: 1px solid #bae6fd; color: #0369a1; }
-
-        /* Draft Cards & Grid in Drafts Modal */
-        .drafts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 15px; max-height: 55vh; overflow-y: auto; padding: 2px; }
-        .draft-card { border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; background: white; box-shadow: 0 2px 6px rgba(0,0,0,0.03); display: flex; flex-direction: column; justify-content: space-between; transition: all 0.2s; }
-        .draft-card:hover { border-color: #1976d2; transform: translateY(-2px); box-shadow: 0 6px 14px rgba(25,118,210,0.12); }
-        .draft-card.active-draft-card { border: 2px solid #1976d2; background: #f8fbff; }
-        .draft-badge { display: inline-block; font-size: 11px; font-weight: bold; padding: 2px 8px; border-radius: 12px; background: #e0f2fe; color: #0369a1; margin-bottom: 6px; }
-        .draft-card-title { font-weight: bold; font-size: 14px; color: #0f172a; margin-bottom: 6px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-        .draft-card-time { font-size: 11px; color: #64748b; margin-bottom: 10px; }
-        .draft-card-actions { display: flex; gap: 6px; justify-content: flex-end; margin-top: 10px; border-top: 1px solid #f1f5f9; padding-top: 10px; }
-        .btn-draft-action { padding: 5px 10px; font-size: 12px; border-radius: 4px; cursor: pointer; font-weight: bold; border: none; }
-        .btn-open { background: #1976d2; color: white; }
-        .btn-open:hover { background: #1565c0; }
-        .btn-delete { background: #fee2e2; color: #dc2626; }
-        .btn-delete:hover { background: #fecaca; }
 
         /* Auth Form Elements */
         .auth-form-group { margin-bottom: 14px; }
@@ -178,18 +148,6 @@
 <body>
 
     <div id="main-app-container">
-        <!-- Active Session Resume Banner -->
-        <div id="resume-banner" class="resume-banner no-print">
-        <div style="display: flex; align-items: center; gap: 8px;">
-            <span>📄 <strong>पूर्व सत्र पुनः प्राप्त:</strong> "<span id="resume-draft-title">...</span>" (<span id="resume-draft-time">अभी</span>)</span>
-        </div>
-        <div style="display: flex; gap: 8px; align-items: center;">
-            <button onclick="startNewLetter()" class="banner-btn banner-btn-secondary">➕ New Letter</button>
-            <button onclick="openDraftsModal()" class="banner-btn banner-btn-primary">📑 All Drafts</button>
-            <span onclick="dismissResumeBanner()" style="cursor: pointer; font-weight: bold; margin-left: 6px;" title="Dismiss">✖</span>
-        </div>
-    </div>
-
     <!-- Universal Toolbar -->
     <div class="no-print toolbar">
         <div class="toolbar-info">
@@ -197,13 +155,7 @@
                 <h3 style="margin: 0; color: #333; font-size: 16px; display: flex; align-items: center; gap: 6px;">
                     ✏️ Letter Studio App
                 </h3>
-                <p style="margin: 2px 0 0 0; font-size: 11px; color: #666;">Auto-fill details, AI assistant & cloud auto-save</p>
-            </div>
-            
-            <!-- Cloud Auto-save Sync Pill -->
-            <div id="sync-status-badge" class="sync-badge sync-saved" onclick="saveCurrentDraft(true)" title="Click to force save now">
-                <span class="sync-dot"></span>
-                <span id="sync-status-text">☁️ Cloud Synced</span>
+                <p style="margin: 2px 0 0 0; font-size: 11px; color: #666;">Auto-fill details & AI assistant</p>
             </div>
         </div>
 
@@ -235,11 +187,6 @@
             </button>
             <button id="download-btn" onclick="downloadPDF()" style="background-color: #d32f2f; color: white;">
                 📥 Download PDF
-            </button>
-
-            <!-- Drafts Management Button -->
-            <button onclick="openDraftsModal()" style="background-color: #475569; color: white;" title="View all your saved drafts">
-                📑 Drafts <span id="drafts-count-badge" style="background: rgba(255,255,255,0.25); padding: 1px 6px; border-radius: 10px; font-size: 11px; margin-left: 2px;">0</span>
             </button>
 
             <!-- New Letter Button -->
@@ -315,7 +262,7 @@
             <h2 style="margin: 0 0 6px 0; color: #1e293b; font-size: 22px;">Letter Studio - Sign In</h2>
             <p style="color: #64748b; margin-top: 0; margin-bottom: 14px; font-size: 13px;">
                 आगे बढ़ने के लिए कृपया लॉगिन करें।<br>
-                (Please sign in to access your letters & drafts).
+                (Please sign in to access your letters).
             </p>
 
             <div id="auth-error-box" class="auth-error" style="text-align: left;"></div>
@@ -334,39 +281,6 @@
                     लॉगिन करें (Sign In)
                 </button>
             </form>
-        </div>
-    </div>
-
-    <!-- Drafts Management Modal -->
-    <div id="drafts-modal" class="modal-overlay no-print" style="display: none;">
-        <div class="modal-content" style="max-width: 680px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                <h2 style="margin: 0; color: #1e293b; font-size: 20px;">📑 My Saved Drafts</h2>
-                <span onclick="closeDraftsModal()" style="cursor: pointer; font-size: 20px; color: #64748b;">✖</span>
-            </div>
-            <p style="color: #64748b; font-size: 13px; margin-top: 0;">
-                All letters you work on are automatically saved here. Pick up any letter right where you left off.
-            </p>
-
-            <div style="display: flex; gap: 10px; margin-bottom: 12px;">
-                <input type="text" id="draft-search-input" oninput="filterDraftsList()" placeholder="🔍 Search drafts by title..." style="flex-grow: 1; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
-                <button onclick="startNewLetter(); closeDraftsModal();" style="padding: 8px 14px; background: #059669; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 13px;">
-                    ➕ New Letter
-                </button>
-            </div>
-
-            <div id="drafts-loading" style="text-align: center; padding: 20px; color: #64748b; display: none;">
-                <div class="spinner" style="margin: 0 auto 10px auto;"></div>
-                <span>Loading drafts from cloud...</span>
-            </div>
-
-            <div id="drafts-list-container" class="drafts-grid">
-                <!-- Dynamically populated draft cards -->
-            </div>
-
-            <div style="display: flex; justify-content: flex-end; margin-top: 15px;">
-                <button onclick="closeDraftsModal()" style="padding: 8px 16px; border-radius: 4px; border: 1px solid #ccc; background: #fff; cursor: pointer; font-size: 13px; font-weight: bold;">Close</button>
-            </div>
         </div>
     </div>
 
@@ -942,7 +856,6 @@
             if (letterTemplates[selected]) {
                 document.querySelectorAll('.draggable-signature').forEach(sig => sig.remove());
                 document.getElementById('document-page').innerHTML = letterTemplates[selected];
-                triggerAutoSave();
             }
         }
 
@@ -951,9 +864,6 @@
         // ==========================================
         let currentUser = null;
         let authToken = localStorage.getItem('dsd_letter_token') || null;
-        let activeDraftId = localStorage.getItem('dsd_active_draft_id') || null;
-        let autoSaveTimer = null;
-        let cachedDraftsList = [];
 
         function lockApp() {
             document.body.classList.add('locked');
@@ -983,8 +893,6 @@
                         currentUser = data.user;
                         unlockApp();
                         renderUserUI();
-                        fetchDraftsCount();
-                        checkActiveDraft();
                         return;
                     }
                 } catch (e) {
@@ -1011,9 +919,6 @@
                         <div style="padding: 10px 14px; border-bottom: 1px solid #f1f5f9; font-size: 12px; color: #64748b;">
                             Signed in as:<br><strong style="color: #0f172a;">@${currentUser.username}</strong>
                         </div>
-                        <button class="dropdown-item" onclick="openDraftsModal()">
-                            📑 My Drafts (${cachedDraftsList.length})
-                        </button>
                         <button class="dropdown-item" onclick="startNewLetter()">
                             ➕ New Letter
                         </button>
@@ -1074,8 +979,6 @@
 
                 unlockApp();
                 renderUserUI();
-                fetchDraftsCount();
-                checkActiveDraft();
             } catch (err) {
                 errBox.innerText = err.message;
                 errBox.style.display = 'block';
@@ -1089,491 +992,22 @@
             if (confirm('Are you sure you want to sign out?')) {
                 authToken = null;
                 currentUser = null;
-                activeDraftId = null;
                 localStorage.removeItem('dsd_letter_token');
                 localStorage.removeItem('dsd_letter_user');
-                localStorage.removeItem('dsd_active_draft_id');
-                cachedDraftsList = [];
-                updateDraftCountBadge(0);
                 lockApp();
             }
         }
 
-        // ==========================================
-        // ☁️ CLOUD AUTO-SAVE ENGINE
-        // ==========================================
-        function setSyncStatus(status, text) {
-            const badge = document.getElementById('sync-status-badge');
-            const label = document.getElementById('sync-status-text');
-            if (!badge || !label) return;
-
-            badge.className = `sync-badge sync-${status}`;
-            if (status === 'saved') {
-                label.innerHTML = `☁️ ${text || 'Cloud Synced'}`;
-            } else if (status === 'saving') {
-                label.innerHTML = `🔄 ${text || 'Saving...'}`;
-            } else {
-                label.innerHTML = `⚠️ ${text || 'Local Only'}`;
-            }
-        }
-
-        function extractLetterTitle() {
-            const subjectEl = document.querySelector('.subject');
-            if (subjectEl) {
-                const subText = subjectEl.innerText.replace(/^(विषय\s*[-–:]*|subject\s*[-–:]*)/i, '').trim();
-                if (subText) return subText.slice(0, 80);
-            }
-            const bodyEl = document.getElementById('letter-body');
-            if (bodyEl && bodyEl.innerText.trim()) {
-                const firstLine = bodyEl.innerText.trim().split('\n')[0];
-                return firstLine.slice(0, 60) + '...';
-            }
-            return 'पत्र ड्राफ्ट (Letter Draft)';
-        }
-
-        function serializeSignatures() {
-            const sigs = [];
-            document.querySelectorAll('.draggable-signature').forEach(el => {
-                sigs.push({
-                    left: el.style.left,
-                    top: el.style.top,
-                    width: el.style.width,
-                    height: el.style.height,
-                    content: el.querySelector('.sig-content')?.innerHTML || ''
-                });
-            });
-            return sigs;
-        }
-
-        function restoreSignatures(sigs) {
-            document.querySelectorAll('.draggable-signature').forEach(el => el.remove());
-            if (!Array.isArray(sigs)) return;
-
-            const page = document.getElementById('document-page');
-            sigs.forEach(s => {
-                if (!s.content) return;
-                const el = document.createElement('div');
-                el.className = 'draggable-signature';
-                el.style.width = s.width || '220px';
-                el.style.height = s.height || '80px';
-                el.style.left = s.left || '60%';
-                el.style.top = s.top || '78%';
-                el.innerHTML = `<div class="sig-delete sig-ui-element" onclick="this.parentElement.remove(); triggerAutoSave();">✖</div><div class="sig-content">${s.content}</div><div class="sig-resize sig-ui-element">↘</div>`;
-                page.appendChild(el);
-                makeInteractive(el);
-            });
-        }
-
-        function getQuickFormData() {
-            return {
-                date: document.getElementById('input-date')?.value || '',
-                vehicle: document.getElementById('input-vehicle')?.value || '',
-                vehicle2: document.getElementById('input-vehicle-2')?.value || '',
-                block: document.getElementById('input-block')?.value || '',
-                dealer: document.getElementById('input-dealer')?.value || '',
-                panchayat: document.getElementById('input-panchayat')?.value || '',
-                village: document.getElementById('input-village')?.value || '',
-                breakdownLocation: document.getElementById('input-breakdown-location')?.value || ''
-            };
-        }
-
-        function triggerAutoSave() {
-            setSyncStatus('saving', 'Saving changes...');
-            clearTimeout(autoSaveTimer);
-            autoSaveTimer = setTimeout(() => {
-                saveCurrentDraft(false);
-            }, 1200);
-        }
-
-        async function saveCurrentDraft(isManual = false) {
-            const page = document.getElementById('document-page');
-            if (!page) return;
-
-            const title = extractLetterTitle();
-            const templateId = document.getElementById('template-select').value;
-            const contentHtml = page.innerHTML;
-            const signatures = serializeSignatures();
-            const formData = getQuickFormData();
-
-            // Local cache backup
-            const localPayload = { title, templateId, contentHtml, signatures, formData, updatedAt: new Date().toISOString() };
-            localStorage.setItem('dsd_local_cached_draft', JSON.stringify(localPayload));
-
-            if (!authToken) {
-                setSyncStatus('offline', 'Saved locally (Sign in to sync)');
-                return;
-            }
-
-            setSyncStatus('saving', 'Saving to Cloud...');
-
-            try {
-                let url = '/api/drafts';
-                let method = 'POST';
-                if (activeDraftId) {
-                    url = `/api/drafts/${activeDraftId}`;
-                    method = 'PUT';
-                }
-
-                const res = await fetch(url, {
-                    method,
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${authToken}`
-                    },
-                    body: JSON.stringify({
-                        title,
-                        templateId,
-                        contentHtml,
-                        signatures,
-                        formData,
-                        isActive: 1
-                    })
-                });
-
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data.draft?.id) {
-                        activeDraftId = data.draft.id;
-                        localStorage.setItem('dsd_active_draft_id', activeDraftId);
-                    }
-                    const now = new Date();
-                    const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                    setSyncStatus('saved', `Saved (${timeStr})`);
-                    fetchDraftsCount();
-                } else {
-                    setSyncStatus('offline', 'Offline (Saved locally)');
-                }
-            } catch (err) {
-                console.warn('Cloud save network error:', err);
-                setSyncStatus('offline', 'Offline (Saved locally)');
-            }
-        }
-
-        // Before unload: keepalive immediate save
-        window.addEventListener('beforeunload', () => {
-            if (authToken && activeDraftId) {
-                const title = extractLetterTitle();
-                const templateId = document.getElementById('template-select').value;
-                const contentHtml = document.getElementById('document-page').innerHTML;
-                const signatures = serializeSignatures();
-                const formData = getQuickFormData();
-
-                fetch(`/api/drafts/${activeDraftId}`, {
-                    method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${authToken}`
-                    },
-                    body: JSON.stringify({ title, templateId, contentHtml, signatures, formData, isActive: 1 }),
-                    keepalive: true
-                });
-            }
-        });
-
-        // Listen for typing and edits in document
-        document.getElementById('document-page').addEventListener('input', () => {
-            triggerAutoSave();
-        });
-
-        // ==========================================
-        // 🔄 SESSION RESUME & MULTI-DEVICE SYNC
-        // ==========================================
-        async function checkActiveDraft() {
-            if (!authToken) return;
-            try {
-                const res = await fetch('/api/drafts/active', {
-                    headers: { 'Authorization': `Bearer ${authToken}` }
-                });
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data.draft) {
-                        const draft = data.draft;
-                        loadDraftIntoEditor(draft, false);
-                        showResumeBanner(draft);
-                    }
-                }
-            } catch (e) {
-                console.warn('Check active draft failed:', e);
-            }
-        }
-
-        function checkLocalDraftFallback() {
-            const raw = localStorage.getItem('dsd_local_cached_draft');
-            if (raw) {
-                try {
-                    const draft = JSON.parse(raw);
-                    if (draft.contentHtml && draft.contentHtml.length > 50) {
-                        loadDraftIntoEditor(draft, false);
-                        showResumeBanner({ title: draft.title, updated_at: draft.updatedAt });
-                    }
-                } catch (e) {}
-            }
-        }
-
-        function showResumeBanner(draft) {
-            const banner = document.getElementById('resume-banner');
-            const titleEl = document.getElementById('resume-draft-title');
-            const timeEl = document.getElementById('resume-draft-time');
-            if (!banner) return;
-
-            titleEl.innerText = draft.title || 'Untitled Letter';
-            const date = new Date(draft.updated_at || Date.now());
-            timeEl.innerText = formatRelativeTime(date);
-            banner.style.display = 'flex';
-
-            // Auto dismiss after 10s
-            setTimeout(() => {
-                banner.style.display = 'none';
-            }, 10000);
-        }
-
-        function dismissResumeBanner() {
-            const banner = document.getElementById('resume-banner');
-            if (banner) banner.style.display = 'none';
-        }
-
-        function formatRelativeTime(date) {
-            const diff = Math.floor((Date.now() - date.getTime()) / 1000);
-            if (diff < 60) return 'अभी-अभी (Just now)';
-            if (diff < 3600) return `${Math.floor(diff / 60)}m पहले`;
-            if (diff < 86400) return `${Math.floor(diff / 3600)}h पहले`;
-            return date.toLocaleDateString('hi-IN', { day: 'numeric', month: 'short' });
-        }
-
-        function loadDraftIntoEditor(draft, autoDismissBanner = true) {
-            if (!draft) return;
-            const page = document.getElementById('document-page');
-            if (draft.content_html) {
-                page.innerHTML = draft.content_html;
-            } else if (draft.contentHtml) {
-                page.innerHTML = draft.contentHtml;
-            }
-
-            if (draft.template_id || draft.templateId) {
-                const tmpl = draft.template_id || draft.templateId;
-                const sel = document.getElementById('template-select');
-                if (sel) sel.value = tmpl;
-            }
-
-            // Restore signatures
-            restoreSignatures(draft.signatures || []);
-
-            // Restore quick fill inputs
-            const form = draft.formData || {};
-            if (form.date && document.getElementById('input-date')) document.getElementById('input-date').value = form.date;
-            if (form.vehicle && document.getElementById('input-vehicle')) document.getElementById('input-vehicle').value = form.vehicle;
-            if (form.vehicle2 && document.getElementById('input-vehicle-2')) document.getElementById('input-vehicle-2').value = form.vehicle2;
-            if (form.block && document.getElementById('input-block')) document.getElementById('input-block').value = form.block;
-            if (form.dealer && document.getElementById('input-dealer')) document.getElementById('input-dealer').value = form.dealer;
-            if (form.panchayat && document.getElementById('input-panchayat')) document.getElementById('input-panchayat').value = form.panchayat;
-            if (form.village && document.getElementById('input-village')) document.getElementById('input-village').value = form.village;
-            if (form.breakdownLocation && document.getElementById('input-breakdown-location')) document.getElementById('input-breakdown-location').value = form.breakdownLocation;
-
-            // Keep header प्रखण्ड fixed as default अगियाओं (migrate legacy saved drafts)
-            page.querySelectorAll('.header .dynamic-block').forEach(el => {
-                el.replaceWith(document.createTextNode('अगियाओं'));
-            });
-
-            // Update legacy letterhead & signature mobile number in saved drafts
-            page.querySelectorAll('.header .contact, .signature-box p').forEach(el => {
-                if (el.innerText.includes('9431077105')) {
-                    el.innerHTML = el.innerHTML.replace(/9431077105/g, '9097754575');
-                }
-            });
-
-            // Ensure second vehicle number span exists in legacy saved vehicle_transship drafts
-            ensureTransshipVehicle2Spans(page);
-
-            // Re-bind click on signature-mark if present
-            const sigMark = page.querySelector('.signature-mark');
-            if (sigMark) sigMark.onclick = openSignatureModal;
-
-            // Re-bind interactive to any draggable signatures already in DOM
-            page.querySelectorAll('.draggable-signature').forEach(el => makeInteractive(el));
-
-            if (draft.id) {
-                activeDraftId = draft.id;
-                localStorage.setItem('dsd_active_draft_id', activeDraftId);
-            }
-
-            if (autoDismissBanner) dismissResumeBanner();
-            scalePage();
-            setSyncStatus('saved', 'Draft loaded');
-        }
-
         function startNewLetter() {
-            if (confirm('Start a new letter? Your current draft is safely preserved in My Drafts.')) {
-                activeDraftId = null;
-                localStorage.removeItem('dsd_active_draft_id');
+            if (confirm('Start a new letter? Current changes will be reset.')) {
                 const sel = document.getElementById('template-select');
-                sel.value = 'default';
+                if (sel) sel.value = 'default';
+                ['input-date', 'input-vehicle', 'input-vehicle-2', 'input-block', 'input-dealer', 'input-panchayat', 'input-village', 'input-breakdown-location'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.value = '';
+                });
                 changeTemplate();
-                dismissResumeBanner();
-                saveCurrentDraft(true);
             }
-        }
-
-        // ==========================================
-        // 📑 MY DRAFTS MANAGEMENT MODAL
-        // ==========================================
-        async function openDraftsModal() {
-            if (!authToken) {
-                openAuthModal('login');
-                return;
-            }
-            document.getElementById('drafts-modal').style.display = 'flex';
-            await loadDraftsList();
-        }
-
-        function closeDraftsModal() {
-            document.getElementById('drafts-modal').style.display = 'none';
-        }
-
-        async function fetchDraftsCount() {
-            if (!authToken) return;
-            try {
-                const res = await fetch('/api/drafts', {
-                    headers: { 'Authorization': `Bearer ${authToken}` }
-                });
-                if (res.ok) {
-                    const data = await res.json();
-                    cachedDraftsList = data.drafts || [];
-                    updateDraftCountBadge(cachedDraftsList.length);
-                }
-            } catch (e) {}
-        }
-
-        function updateDraftCountBadge(count) {
-            const badge = document.getElementById('drafts-count-badge');
-            if (badge) badge.innerText = count;
-        }
-
-        async function loadDraftsList() {
-            const loading = document.getElementById('drafts-loading');
-            const container = document.getElementById('drafts-list-container');
-            loading.style.display = 'block';
-            container.innerHTML = '';
-
-            try {
-                const res = await fetch('/api/drafts', {
-                    headers: { 'Authorization': `Bearer ${authToken}` }
-                });
-                if (res.ok) {
-                    const data = await res.json();
-                    cachedDraftsList = data.drafts || [];
-                    updateDraftCountBadge(cachedDraftsList.length);
-                    renderDraftsList(cachedDraftsList);
-                } else {
-                    container.innerHTML = `<p style="color: #dc2626; padding: 20px; text-align: center;">Failed to load drafts. Please try again.</p>`;
-                }
-            } catch (err) {
-                container.innerHTML = `<p style="color: #dc2626; padding: 20px; text-align: center;">Network error while loading drafts.</p>`;
-            } finally {
-                loading.style.display = 'none';
-            }
-        }
-
-        function renderDraftsList(drafts) {
-            const container = document.getElementById('drafts-list-container');
-            if (!drafts || drafts.length === 0) {
-                container.innerHTML = `
-                    <div style="grid-column: 1 / -1; text-align: center; padding: 30px; color: #64748b;">
-                        <div style="font-size: 36px; margin-bottom: 8px;">📭</div>
-                        <p style="font-weight: bold; margin-bottom: 4px;">No drafts saved yet</p>
-                        <p style="font-size: 13px; margin-top: 0;">Any edits you make will automatically show up here.</p>
-                    </div>
-                `;
-                return;
-            }
-
-            container.innerHTML = drafts.map(d => {
-                const isActive = d.id === activeDraftId;
-                const timeStr = formatRelativeTime(new Date(d.updated_at));
-                const tmplName = getTemplateLabel(d.template_id);
-                return `
-                    <div class="draft-card ${isActive ? 'active-draft-card' : ''}">
-                        <div>
-                            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-                                <span class="draft-badge">${tmplName}</span>
-                                ${isActive ? '<span style="color: #1976d2; font-size: 11px; font-weight: bold;">● Active</span>' : ''}
-                            </div>
-                            <div class="draft-card-title" title="${escapeHtml(d.title)}">${escapeHtml(d.title)}</div>
-                            <div class="draft-card-time">🕒 Modified: ${timeStr}</div>
-                        </div>
-                        <div class="draft-card-actions">
-                            <button class="btn-draft-action btn-open" onclick="openDraftById('${d.id}')">
-                                📂 Open
-                            </button>
-                            <button class="btn-draft-action btn-delete" onclick="deleteDraftById('${d.id}')">
-                                🗑️ Delete
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function filterDraftsList() {
-            const q = (document.getElementById('draft-search-input').value || '').toLowerCase();
-            const filtered = cachedDraftsList.filter(d => (d.title || '').toLowerCase().includes(q));
-            renderDraftsList(filtered);
-        }
-
-        async function openDraftById(id) {
-            try {
-                const res = await fetch(`/api/drafts/${id}`, {
-                    headers: { 'Authorization': `Bearer ${authToken}` }
-                });
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data.draft) {
-                        loadDraftIntoEditor(data.draft, true);
-                        closeDraftsModal();
-                    }
-                }
-            } catch (err) {
-                alert('Failed to load draft: ' + err.message);
-            }
-        }
-
-        async function deleteDraftById(id) {
-            if (!confirm('Are you sure you want to delete this draft?')) return;
-            try {
-                const res = await fetch(`/api/drafts/${id}`, {
-                    method: 'DELETE',
-                    headers: { 'Authorization': `Bearer ${authToken}` }
-                });
-                if (res.ok) {
-                    if (activeDraftId === id) {
-                        activeDraftId = null;
-                        localStorage.removeItem('dsd_active_draft_id');
-                    }
-                    await loadDraftsList();
-                }
-            } catch (e) {
-                alert('Delete failed');
-            }
-        }
-
-        function getTemplateLabel(id) {
-            const map = {
-                'default': 'गाड़ि हटाना',
-                'blank_letterhead': 'ब्लैंक लेटरहेड',
-                'unload': 'अनलोड न होना',
-                'transfer': 'गाड़ी ट्रांसफर',
-                'new_vehicle': 'नया गाड़ी',
-                'route_change': 'मार्ग परिवर्तन',
-                'vehicle_transship': 'गाड़ी पलटी',
-                'vehicle_breakdown': 'गाड़ी खराब होना'
-            };
-            return map[id] || 'सामान्य पत्र';
-        }
-
-        function escapeHtml(str) {
-            if (!str) return '';
-            return str.replace(/[&<>"']/g, m => ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-            })[m]);
         }
 
         // ==========================================
@@ -1684,7 +1118,6 @@
                 el.style.backgroundColor = '#c8e6c9';
                 setTimeout(() => { el.style.backgroundColor = ''; }, 800);
             });
-            triggerAutoSave();
         }
 
         // ==========================================
@@ -1725,7 +1158,6 @@
             if (result) { 
                 document.getElementById('letter-body').innerHTML = result; 
                 closeAIModal(); 
-                triggerAutoSave();
             }
             else { alert("AI request failed."); document.getElementById('ai-loading').style.display = 'none'; }
         }
@@ -1738,7 +1170,6 @@
             if (result) { 
                 document.getElementById('letter-body').innerHTML = result; 
                 closeAIModal(); 
-                triggerAutoSave();
             }
             else { alert("AI request failed."); document.getElementById('ai-loading').style.display = 'none'; }
         }
@@ -1756,7 +1187,6 @@
                 let cleanedResult = result.replace(/```html/g, '').replace(/```/g, '').trim();
                 document.getElementById('letter-body').innerHTML = cleanedResult; 
                 closeAIModal(); 
-                triggerAutoSave();
             }
             else { alert("AI request failed."); document.getElementById('ai-loading').style.display = 'none'; }
         }
@@ -1781,7 +1211,6 @@ Return ONLY the raw HTML snippet without markdown blocks.`;
                 bodyEl.innerHTML = cleaned;
                 flashSuccess(bodyEl);
                 closeAIModal();
-                triggerAutoSave();
             } else {
                 alert("AI formatting failed. Please try again.");
                 document.getElementById('ai-loading').style.display = 'none';
@@ -1940,7 +1369,6 @@ Return ONLY the raw HTML snippet without markdown blocks.`;
             bodyEl.innerHTML = formattedHtml || `<p>${rawText}</p>`;
             flashSuccess(bodyEl);
             closeFormatModal();
-            triggerAutoSave();
         }
 
         function applyPresetFormat(presetKey) {
@@ -1993,7 +1421,6 @@ Return ONLY the raw HTML snippet without markdown blocks.`;
             bodyEl.innerHTML = content;
             flashSuccess(bodyEl);
             closeFormatModal();
-            triggerAutoSave();
         }
 
         function insertSectionBlock(type) {
@@ -2033,7 +1460,6 @@ Return ONLY the raw HTML snippet without markdown blocks.`;
 
             flashSuccess(bodyEl);
             closeFormatModal();
-            triggerAutoSave();
         }
 
         function cleanWhitespaceAndPunctuation() {
@@ -2049,7 +1475,6 @@ Return ONLY the raw HTML snippet without markdown blocks.`;
             bodyEl.innerHTML = html;
             flashSuccess(bodyEl);
             closeFormatModal();
-            triggerAutoSave();
         }
 
         // ==========================================
@@ -2169,10 +1594,9 @@ Return ONLY the raw HTML snippet without markdown blocks.`;
                 s.style.height = '80px';
                 s.style.left = '60%';
                 s.style.top = '78%';
-                s.innerHTML = `<div class="sig-delete sig-ui-element" onclick="this.parentElement.remove(); triggerAutoSave();">✖</div><div class="sig-content">${content}</div><div class="sig-resize sig-ui-element">↘</div>`;
+                s.innerHTML = `<div class="sig-delete sig-ui-element" onclick="this.parentElement.remove();">✖</div><div class="sig-content">${content}</div><div class="sig-resize sig-ui-element">↘</div>`;
                 document.getElementById('document-page').appendChild(s);
                 makeInteractive(s);
-                triggerAutoSave();
             }
             closeSignatureModal();
         }
@@ -2198,7 +1622,6 @@ Return ONLY the raw HTML snippet without markdown blocks.`;
                 if (isDragging) {
                     isDragging = false; 
                     document.removeEventListener('mousemove', drag); document.removeEventListener('touchmove', drag); document.removeEventListener('mouseup', stopDrag); document.removeEventListener('touchend', stopDrag); 
-                    triggerAutoSave();
                 }
             }
 
@@ -2212,7 +1635,6 @@ Return ONLY the raw HTML snippet without markdown blocks.`;
                 if (isResizing) {
                     isResizing = false; 
                     document.removeEventListener('mousemove', resize); document.removeEventListener('touchmove', resize); document.removeEventListener('mouseup', stopResize); document.removeEventListener('touchend', stopResize); 
-                    triggerAutoSave();
                 }
             }
         }
@@ -2256,20 +1678,13 @@ Return ONLY the raw HTML snippet without markdown blocks.`;
         window.selectCustomSign = selectCustomSign;
         window.insertSignature = insertSignature;
 
-        // Auth & Drafts exports
+        // Auth exports
         window.lockApp = lockApp;
         window.unlockApp = unlockApp;
         window.handleLogin = handleLogin;
         window.handleLogout = handleLogout;
         window.toggleUserDropdown = toggleUserDropdown;
-        window.openDraftsModal = openDraftsModal;
-        window.closeDraftsModal = closeDraftsModal;
         window.startNewLetter = startNewLetter;
-        window.dismissResumeBanner = dismissResumeBanner;
-        window.saveCurrentDraft = saveCurrentDraft;
-        window.openDraftById = openDraftById;
-        window.deleteDraftById = deleteDraftById;
-        window.filterDraftsList = filterDraftsList;
     </script>
 </body>
 </html>
