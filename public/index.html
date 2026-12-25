@@ -483,6 +483,10 @@
                     <label style="font-weight: bold; display: block; margin-bottom: 4px; font-size: 14px;">Village Name (ग्राम का नाम)</label>
                     <input type="text" id="input-village" placeholder="e.g. गौदाढ़" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px;">
                 </div>
+                <div id="breakdown-location-group" style="display: none;">
+                    <label style="font-weight: bold; display: block; margin-bottom: 4px; font-size: 14px;">Breakdown Location (खराब होने का स्थान)</label>
+                    <input type="text" id="input-breakdown-location" placeholder="e.g. नारायणपुर मे पेट्रोल पंप के पास" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px;">
+                </div>
             </div>
 
             <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
@@ -914,7 +918,7 @@
                 <p>विषय - खाद्यान लोड गाड़ी रास्ते मे खराब होने की जानकारी देने के संबंध मे |</p>
             </div>
             <div class="body-text" id="letter-body" contenteditable="true" spellcheck="false">
-                <p>महाशय - निवेदन पूर्वक कहना है कि आज <span class="dynamic-block dynamic-field">अगियाओं</span> गोदाम से <span class="dynamic-dealer dynamic-field">लक्ष्मण सिंह</span> डीलर जो <span class="dynamic-panchayat dynamic-field">नारायणपुर</span> पंचायत तथा <span class="dynamic-village dynamic-field">नारायणपुर</span> ग्राम के हैं जिनका खाद्यान भेजा गया है जो रास्ते मे नारायणपुर मे पेट्रोल पंप के पास खराब हो गई है बनने के बाद डीलर के गोदाम पर जाएगी महोदय को सूचनार्थ |</p>
+                <p>महाशय - निवेदन पूर्वक कहना है कि आज <span class="dynamic-block dynamic-field">अगियाओं</span> गोदाम से <span class="dynamic-dealer dynamic-field">लक्ष्मण सिंह</span> डीलर जो <span class="dynamic-panchayat dynamic-field">नारायणपुर</span> पंचायत तथा <span class="dynamic-village dynamic-field">नारायणपुर</span> ग्राम के हैं जिनका खाद्यान भेजा गया है जो रास्ते मे <span class="dynamic-breakdown-location dynamic-field">नारायणपुर मे पेट्रोल पंप के पास</span> खराब हो गई है बनने के बाद डीलर के गोदाम पर जाएगी महोदय को सूचनार्थ |</p>
             </div>
             <div class="signature-section">
                 <div class="signature-box" contenteditable="true" spellcheck="false">
@@ -1163,7 +1167,8 @@
                 block: document.getElementById('input-block')?.value || '',
                 dealer: document.getElementById('input-dealer')?.value || '',
                 panchayat: document.getElementById('input-panchayat')?.value || '',
-                village: document.getElementById('input-village')?.value || ''
+                village: document.getElementById('input-village')?.value || '',
+                breakdownLocation: document.getElementById('input-breakdown-location')?.value || ''
             };
         }
 
@@ -1356,6 +1361,7 @@
             if (form.dealer && document.getElementById('input-dealer')) document.getElementById('input-dealer').value = form.dealer;
             if (form.panchayat && document.getElementById('input-panchayat')) document.getElementById('input-panchayat').value = form.panchayat;
             if (form.village && document.getElementById('input-village')) document.getElementById('input-village').value = form.village;
+            if (form.breakdownLocation && document.getElementById('input-breakdown-location')) document.getElementById('input-breakdown-location').value = form.breakdownLocation;
 
             // Re-bind click on signature-mark if present
             const sigMark = page.querySelector('.signature-mark');
@@ -1573,6 +1579,18 @@
             if (villageEl) document.getElementById('input-village').value = villageEl.innerText.trim();
             else document.getElementById('input-village').value = '';
 
+            const selectedTemplate = document.getElementById('template-select')?.value;
+            const breakdownGroup = document.getElementById('breakdown-location-group');
+            const breakdownInput = document.getElementById('input-breakdown-location');
+            if (selectedTemplate === 'vehicle_breakdown') {
+                if (breakdownGroup) breakdownGroup.style.display = 'block';
+                const breakdownEl = document.querySelector('.dynamic-breakdown-location');
+                if (breakdownInput) breakdownInput.value = breakdownEl ? breakdownEl.innerText.trim() : '';
+            } else {
+                if (breakdownGroup) breakdownGroup.style.display = 'none';
+                if (breakdownInput) breakdownInput.value = '';
+            }
+
             document.getElementById('details-modal').style.display = 'flex';
         }
         function closeDetailsModal() { document.getElementById('details-modal').style.display = 'none'; }
@@ -1584,6 +1602,7 @@
             const dealerVal = document.getElementById('input-dealer').value;
             const panchayatVal = document.getElementById('input-panchayat').value;
             const villageVal = document.getElementById('input-village').value;
+            const breakdownLocVal = document.getElementById('input-breakdown-location')?.value || '';
 
             if (dateVal) {
                 const parts = dateVal.split('-');
@@ -1609,6 +1628,10 @@
 
             if (villageVal.trim() !== '') {
                 document.querySelectorAll('.dynamic-village').forEach(el => el.innerText = villageVal.trim());
+            }
+
+            if (document.getElementById('template-select')?.value === 'vehicle_breakdown' && breakdownLocVal.trim() !== '') {
+                document.querySelectorAll('.dynamic-breakdown-location').forEach(el => el.innerText = breakdownLocVal.trim());
             }
 
             closeDetailsModal();
